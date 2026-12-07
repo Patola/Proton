@@ -1,0 +1,27 @@
+{
+  "base": {
+    "url": "https://github.com/ValveSoftware/Proton",
+    "branch": "bleeding-edge",
+    "commit": "7e489b2b42721f137a5a00b5694029e3a39cc557",
+    "subject": "experimental-bleeding-edge-11.0-489114-20261207-p3efe04-wb01405-d19ed75-v91320c"
+  },
+  "fixes": [
+    "lnvr",
+    "dsvr",
+    "aot"
+  ],
+  "submodules": {
+    "wine": {
+      "fork": "https://github.com/Patola/wine",
+      "upstream": "b0140550d8870f0b1e1702479c34ed01519a95b3",
+      "renegade": "af55f0e720f93c966afe79977a4ee05cdb4b0b38",
+      "commits": 1
+    },
+    "vkd3d-proton": {
+      "fork": "https://github.com/Patola/vkd3d-proton",
+      "upstream": "91320c71a02fcd8852d427c73c8e7cd2351cdb14",
+      "renegade": "3c407814e0d3314ebf2ba908135a602eaf6dd2e8",
+      "commits": 1
+    }
+  }
+}
