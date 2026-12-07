@@ -442,7 +442,8 @@ def render_fixes(manifest, state, link_base, headings):
         report = f["valve_report"]["url"] if f.get("valve_report") else None
         number = f"[#{report.rstrip('/').rsplit('/', 1)[1]}]({report})" if report else "none"
         anchor = re.sub(r"[^a-z0-9 -]", "", f["game"].lower()).replace(" ", "-")
-        out.append(f"| [{f['game']}](#{anchor}) | {f['kind']} | {number} | {f['reason']} |")
+        guide = f" · [setup guide]({f['guide']})" if f.get("guide") else ""
+        out.append(f"| [{f['game']}](#{anchor}){guide} | {f['kind']} | {number} | {f['reason']} |")
     for f in fixes:
         out += ["", f"{headings} {f['game']}", ""]
         links = []
@@ -450,6 +451,8 @@ def render_fixes(manifest, state, link_base, headings):
             links.append(f"[Steam {f['steam_appid']}](https://store.steampowered.com/app/{f['steam_appid']}/)")
         if f.get("mod_url"):
             links.append(f"[the mod]({f['mod_url']})")
+        if f.get("guide"):
+            links.append(f"**[setup guide]({f['guide']})**")
         if links:
             out += [" · ".join(links), ""]
         out.append(f"- **Problem with Valve's Proton:** {f['problem']}")
@@ -469,8 +472,10 @@ def render_fixes(manifest, state, link_base, headings):
         if f.get("usage"):
             out.append(f"- **How to use it:** {f['usage']}")
         out.append(f"- **Credit:** {f['credit']}")
-        where = ", ".join(f"[{r['tag']}]({r['url']})" for r in f.get("released_as", []))
-        out.append(f"- **Tested** (in {where or 'its own branch'}): {f['tested']}")
+        out.append("- **Tested:**")
+        for t in f.get("tested", []):
+            build = f"[{t['in']}]({t['url']})" if t.get("url") else f"`{t['in']}`"
+            out.append(f"  - in {build}: {t['text']}")
     return absolute_links("\n".join(out), link_base)
 
 
