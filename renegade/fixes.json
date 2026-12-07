@@ -1,0 +1,102 @@
+{
+  "name": "Proton Renegade",
+  "repository": "https://github.com/Patola/Proton",
+  "branch": "proton-renegade",
+  "base": {
+    "url": "https://github.com/ValveSoftware/Proton",
+    "branch": "bleeding-edge",
+    "label": "Proton Experimental bleeding-edge"
+  },
+  "forks": {
+    "wine": "https://github.com/Patola/wine",
+    "vkd3d-proton": "https://github.com/Patola/vkd3d-proton"
+  },
+  "fixes": [
+    {
+      "id": "lnvr",
+      "game": "Little Nightmares VR: Altered Echoes",
+      "kind": "Steam game, VR",
+      "steam_appid": 2482940,
+      "problem": "Crashes at startup. It only ran with `PROTON_LOG=+openxr` in the launch options.",
+      "cause": "The game's Unity OpenXR plugin creates its Vulkan device twice. On the second call it passes queue settings that live in stack memory that has already been reused, so Proton reads garbage (in the crashing case, a request for about 4 billion queues). The extra logging of `+openxr` happened to leave usable bytes in that memory.",
+      "fix": "wineopenxr checks the game's queue requests against what the GPU offers before creating the device. Valid requests pass through untouched, so other OpenXR games are not affected; invalid ones are dropped or clamped, and a `fixme:openxr:sanitize_queue_create_infos` line is logged when that happens.",
+      "component": "wineopenxr",
+      "valve_report": {
+        "url": "https://github.com/ValveSoftware/Proton/issues/9836"
+      },
+      "reason": "Refused upstream (LLM policy)",
+      "why": "Sent to Valve as [ValveSoftware/Proton#10463](https://github.com/ValveSoftware/Proton/pull/10463) on 2026-12-07. Valve closed it the same day, pointing to its LLM policy.",
+      "branch": "lnvr-wineopenxr-queues",
+      "commits": {
+        "proton": [
+          {"commit": "68b9f1455f691dc8421748a9acdb75b2454f0067", "repo": "https://github.com/Patola/Proton"}
+        ]
+      },
+      "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
+      "tested": "AMD Radeon RX 7900 XTX (RADV, Mesa 26.3.1); Steam Frame and Meta Quest 3 through SteamVR 2.19.6 beta and WiVRn.",
+      "released_as": [
+        {"tag": "proton-11.0-3-lnvr1", "url": "https://github.com/Patola/Proton/releases/tag/proton-11.0-3-lnvr1"}
+      ]
+    },
+    {
+      "id": "dsvr",
+      "game": "Dead Space (2008) with the Dead Space VR mod (DSVR)",
+      "kind": "VR mod, Steam or GOG game",
+      "steam_appid": 17470,
+      "mod_url": "https://talemann-vr.com/DeadSpace/instructions.html",
+      "problem": "With the VR mod installed, the game runs but the headset shows only a black or flickering image.",
+      "cause": "The mod copies each frame from the game's D3D9 renderer into shared D3D11 textures guarded by keyed mutexes. Wine handled `VK_KHR_win32_keyed_mutex` with `vkQueueSubmit` wrongly: every mutex lookup failed, and once that was fixed the GPU received garbage semaphore values.",
+      "fix": "One Wine commit, `win32u: Fix VK_KHR_win32_keyed_mutex for vkQueueSubmit.`, fixes three bugs in win32u and winevulkan.",
+      "component": "wine",
+      "valve_report": {
+        "url": "https://github.com/ValveSoftware/Proton/issues/293",
+        "note": "Valve's report for the game itself. The VR mod's problem is not reported there."
+      },
+      "reason": "Not sent upstream: Valve's LLM policy covers its Wine",
+      "why": "The fix is in Wine. Valve's LLM policy rules out LLM-written contributions to Proton and to its Wine submodule, and this fix was written with Claude, so it was not sent.",
+      "usage": "The mod needs a few extra steps on Linux: running its installer with Protontricks, preparing `Dead Space.exe` with `dsvr-patch-exe.sh` (attached to the release), and these launch options: `PROTON_USE_WOW64=1 WINEDLLOVERRIDES=\"dinput8=n,b;openxr_loader=n,b;d3d9_dxvk=n,b;dsvr_tex=n,b;dsvr_core=n,b\" %command%`. Follow [README.dsvr.md](README.dsvr.md), and wherever it says `proton-dsvr`, pick the Proton Renegade build instead.",
+      "assets": ["dsvr-patch-exe.sh"],
+      "branch": "dsvr-bleeding-edge",
+      "commits": {
+        "proton": [
+          {"commit": "982bb99bc798166222f62e03925ad337cac77338", "repo": "https://github.com/Patola/Proton"},
+          {"commit": "776fc4f6e6ab33eab50aee09b5525b80cd5c6d43", "repo": "https://github.com/Patola/Proton"}
+        ],
+        "wine": [
+          {"commit": "797694db978b8ea80743762d43cebc508f641a05", "repo": "https://github.com/Patola/wine"}
+        ]
+      },
+      "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic). The DSVR mod itself is from [talemann-vr.com](https://talemann-vr.com/DeadSpace/instructions.html).",
+      "tested": "Steam version, intro and early gameplay; Steam Frame through SteamVR; AMD Radeon RX 7900 XTX.",
+      "released_as": [
+        {"tag": "proton-dsvr-11.0-20261205", "url": "https://github.com/Patola/Proton/releases/tag/proton-dsvr-11.0-20261205"}
+      ]
+    },
+    {
+      "id": "aot",
+      "game": "Aces of Thunder",
+      "kind": "Steam game, VR",
+      "steam_appid": 2754090,
+      "problem": "In VR the world is drawn wrong: an upside-down plane over a lake, with shapes floating around.",
+      "cause": "The game's VR multiview renders both eyes to the same render target array index, which vkd3d-proton cannot express.",
+      "fix": "vkd3d-proton tells the game it has no view instancing (the `ATTEMPTS_COMPLEX_MULTIVIEW` workaround it already uses for Space Engineers 2), so the game uses its own stereo path without multiview. It is matched by Steam app ID, because War Thunder uses the same `aces.exe`.",
+      "component": "vkd3d-proton",
+      "valve_report": {
+        "url": "https://github.com/ValveSoftware/Proton/issues/9464"
+      },
+      "reason": "Proposed on Valve's report, not picked up yet",
+      "why": "DawsSangio posted the fix on Valve's report on 2026-11-30 and asked Valve to include it. As of 2026-12-07 it is in neither Proton nor vkd3d-proton. DawsSangio found and wrote it with the help of Claude, and says so in the report. The game's startup crash, which Valve fixed in bleeding-edge, is fixed here too, since Renegade is built on bleeding-edge.",
+      "branch": "aot-no-view-instancing",
+      "commits": {
+        "vkd3d-proton": [
+          {"commit": "0ae993984993e783f092d194d1622dc6297bfd87", "repo": "https://github.com/DawsSangio/vkd3d-proton"}
+        ]
+      },
+      "credit": "[DawsSangio](https://github.com/DawsSangio) found the cause and wrote the workaround, with Claude (Anthropic). The commit is carried here with DawsSangio as its author.",
+      "tested": "DawsSangio: NVIDIA RTX 4070 Super, Meta Quest 3 through WiVRn. Patola: AMD Radeon RX 7900 XTX (flights, plane changes, menus, walking around).",
+      "released_as": [
+        {"tag": "aot-no-view-instancing-1", "url": "https://github.com/DawsSangio/vkd3d-proton/releases/tag/aot-no-view-instancing-1", "by": "DawsSangio"}
+      ]
+    }
+  ]
+}

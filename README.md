@@ -1,3 +1,70 @@
+Proton Renegade
+===============
+
+**Proton Renegade** is an unofficial build of Valve's [Proton][valve-proton]
+that carries fixes Valve's Proton does not:
+
+- fixes Valve refused, so far because they were written with the help of an
+  LLM, which Valve's [LLM policy][llm-policy] does not accept;
+- fixes for bug reports Valve has not answered;
+- fixes that non-Steam games and VR mods need.
+
+It is Valve's newest Proton, **Proton Experimental bleeding-edge**, plus those
+fixes, and it is rebuilt on top of each new bleeding-edge. Each game or mod
+has its own branch here. The fixes are brought together, tested and released
+on the `proton-renegade` branch, and every [release][releases] lists each game
+it fixes, Valve's bug report for it, and why the fix is here and not in
+Valve's Proton. A fix is dropped once Valve's Proton fixes the game itself.
+
+> Proton Renegade is not made or supported by Valve. Please report problems
+> with it [here][issues], not on Valve's issue tracker.
+
+[valve-proton]: https://github.com/ValveSoftware/Proton
+[llm-policy]: https://github.com/ValveSoftware/Proton#llm-policy
+[releases]: https://github.com/Patola/Proton/releases
+[issues]: https://github.com/Patola/Proton/issues
+
+
+Games and mods fixed
+--------------------
+
+This list is generated from [renegade/fixes.json](renegade/fixes.json) each
+time a build is made.
+
+<!-- renegade-fixes:begin -->
+<!-- renegade-fixes:end -->
+
+
+Installing
+----------
+
+1. Download the `.tar.xz` file of the latest [release][releases].
+2. Extract it into `~/.steam/root/compatibilitytools.d/` (for Flatpak Steam,
+   `~/.var/app/com.valvesoftware.Steam/data/Steam/compatibilitytools.d/`).
+3. Restart Steam. In the game's **Properties → Compatibility**, tick "Force
+   the use of a specific Steam Play compatibility tool" and choose the Proton
+   Renegade version.
+4. Check the game's section above for anything else it needs.
+
+
+Credit and contributing
+-----------------------
+
+Every fix keeps its author's commits, with their name on them. Commits taken
+from another repository record where they came from, and fixes written with
+an LLM say so, in their commits and in the list above.
+
+To propose a fix, open a pull request with it on a branch of its own, named
+after the game. Say which game or mod it fixes, link Valve's report if there
+is one, explain why the fix is not going into Valve's Proton, and describe
+how you tested it. LLM-assisted fixes are welcome; say so in the commit, for
+example with a `Co-Authored-By:` trailer. How Renegade is put together and
+released is described in [renegade/README.md](renegade/README.md).
+
+The rest of this file is Valve's Proton README, unchanged.
+
+***
+
 Introduction
 ------------
 
