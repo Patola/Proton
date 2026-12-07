@@ -29,13 +29,30 @@
       "branch": "lnvr-wineopenxr-queues",
       "commits": {
         "proton": [
-          {"commit": "68b9f1455f691dc8421748a9acdb75b2454f0067", "repo": "https://github.com/Patola/Proton"}
+          {
+            "commit": "68b9f1455f691dc8421748a9acdb75b2454f0067",
+            "repo": "https://github.com/Patola/Proton"
+          }
         ]
       },
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
-      "tested": "AMD Radeon RX 7900 XTX (RADV, Mesa 26.3.1); Steam Frame and Meta Quest 3 through SteamVR 2.19.6 beta and WiVRn.",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261207",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207",
+          "text": "works; tested by Patola on 2026-12-07."
+        },
+        {
+          "in": "proton-11.0-3-lnvr1",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-11.0-3-lnvr1",
+          "text": "AMD Radeon RX 7900 XTX (RADV, Mesa 26.3.1); Steam Frame and Meta Quest 3 through SteamVR 2.19.6 beta and WiVRn."
+        }
+      ],
       "released_as": [
-        {"tag": "proton-11.0-3-lnvr1", "url": "https://github.com/Patola/Proton/releases/tag/proton-11.0-3-lnvr1"}
+        {
+          "tag": "proton-11.0-3-lnvr1",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-11.0-3-lnvr1"
+        }
       ]
     },
     {
@@ -44,32 +61,58 @@
       "kind": "VR mod, Steam or GOG game",
       "steam_appid": 17470,
       "mod_url": "https://talemann-vr.com/DeadSpace/instructions.html",
+      "guide": "renegade/games/DeadSpaceVR.md",
       "problem": "With the VR mod installed, the game runs but the headset shows only a black or flickering image.",
       "cause": "The mod copies each frame from the game's D3D9 renderer into shared D3D11 textures guarded by keyed mutexes. Wine handled `VK_KHR_win32_keyed_mutex` with `vkQueueSubmit` wrongly: every mutex lookup failed, and once that was fixed the GPU received garbage semaphore values.",
       "fix": "One Wine commit, `win32u: Fix VK_KHR_win32_keyed_mutex for vkQueueSubmit.`, fixes three bugs in win32u and winevulkan.",
       "component": "wine",
       "valve_report": {
         "url": "https://github.com/ValveSoftware/Proton/issues/293",
-        "note": "Valve's report for the game itself. The VR mod's problem is not reported there."
+        "note": "Valve's report for the game itself. The VR mod's problem was [reported there](https://github.com/ValveSoftware/Proton/issues/293#issuecomment-7498173624) on 2026-12-07."
       },
       "reason": "Not sent upstream: Valve's LLM policy covers its Wine",
       "why": "The fix is in Wine. Valve's LLM policy rules out LLM-written contributions to Proton and to its Wine submodule, and this fix was written with Claude, so it was not sent.",
-      "usage": "The mod needs a few extra steps on Linux: running its installer with Protontricks, preparing `Dead Space.exe` with `dsvr-patch-exe.sh` (attached to the release), and these launch options: `PROTON_USE_WOW64=1 WINEDLLOVERRIDES=\"dinput8=n,b;openxr_loader=n,b;d3d9_dxvk=n,b;dsvr_tex=n,b;dsvr_core=n,b\" %command%`. Follow [README.dsvr.md](README.dsvr.md), and wherever it says `proton-dsvr`, pick the Proton Renegade build instead.",
-      "assets": ["dsvr-patch-exe.sh"],
+      "usage": "Installing the mod is not enough. Follow the [Dead Space VR setup guide](renegade/games/DeadSpaceVR.md): it installs the mod with Protontricks, prepares `Dead Space.exe` with `dsvr-patch-exe.sh` (attached to the release; on Linux the mod's installer cannot do this step), and sets these launch options: `PROTON_USE_WOW64=1 WINEDLLOVERRIDES=\"dinput8=n,b;openxr_loader=n,b;d3d9_dxvk=n,b;dsvr_tex=n,b;dsvr_core=n,b\" %command%`.",
+      "assets": [
+        "dsvr-patch-exe.sh"
+      ],
       "branch": "dsvr-bleeding-edge",
       "commits": {
         "proton": [
-          {"commit": "982bb99bc798166222f62e03925ad337cac77338", "repo": "https://github.com/Patola/Proton"},
-          {"commit": "776fc4f6e6ab33eab50aee09b5525b80cd5c6d43", "repo": "https://github.com/Patola/Proton"}
+          {
+            "commit": "982bb99bc798166222f62e03925ad337cac77338",
+            "repo": "https://github.com/Patola/Proton"
+          },
+          {
+            "commit": "776fc4f6e6ab33eab50aee09b5525b80cd5c6d43",
+            "repo": "https://github.com/Patola/Proton"
+          }
         ],
         "wine": [
-          {"commit": "797694db978b8ea80743762d43cebc508f641a05", "repo": "https://github.com/Patola/wine"}
+          {
+            "commit": "797694db978b8ea80743762d43cebc508f641a05",
+            "repo": "https://github.com/Patola/wine"
+          }
         ]
       },
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic). The DSVR mod itself is from [talemann-vr.com](https://talemann-vr.com/DeadSpace/instructions.html).",
-      "tested": "Steam version, intro and early gameplay; Steam Frame through SteamVR; AMD Radeon RX 7900 XTX.",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261207",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207",
+          "text": "works; tested by Patola on 2026-12-07."
+        },
+        {
+          "in": "proton-dsvr-11.0-20261205",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-dsvr-11.0-20261205",
+          "text": "Steam version, intro and early gameplay; Steam Frame through SteamVR; AMD Radeon RX 7900 XTX."
+        }
+      ],
       "released_as": [
-        {"tag": "proton-dsvr-11.0-20261205", "url": "https://github.com/Patola/Proton/releases/tag/proton-dsvr-11.0-20261205"}
+        {
+          "tag": "proton-dsvr-11.0-20261205",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-dsvr-11.0-20261205"
+        }
       ]
     },
     {
@@ -89,13 +132,31 @@
       "branch": "aot-no-view-instancing",
       "commits": {
         "vkd3d-proton": [
-          {"commit": "0ae993984993e783f092d194d1622dc6297bfd87", "repo": "https://github.com/DawsSangio/vkd3d-proton"}
+          {
+            "commit": "0ae993984993e783f092d194d1622dc6297bfd87",
+            "repo": "https://github.com/DawsSangio/vkd3d-proton"
+          }
         ]
       },
       "credit": "[DawsSangio](https://github.com/DawsSangio) found the cause and wrote the workaround, with Claude (Anthropic). The commit is carried here with DawsSangio as its author.",
-      "tested": "DawsSangio: NVIDIA RTX 4070 Super, Meta Quest 3 through WiVRn. Patola: AMD Radeon RX 7900 XTX (flights, plane changes, menus, walking around).",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261207",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207",
+          "text": "works; tested by Patola on 2026-12-07."
+        },
+        {
+          "in": "aot-no-view-instancing-1",
+          "url": "https://github.com/DawsSangio/vkd3d-proton/releases/tag/aot-no-view-instancing-1",
+          "text": "DawsSangio: NVIDIA RTX 4070 Super, Meta Quest 3 through WiVRn. Patola: AMD Radeon RX 7900 XTX (flights, plane changes, menus, walking around)."
+        }
+      ],
       "released_as": [
-        {"tag": "aot-no-view-instancing-1", "url": "https://github.com/DawsSangio/vkd3d-proton/releases/tag/aot-no-view-instancing-1", "by": "DawsSangio"}
+        {
+          "tag": "aot-no-view-instancing-1",
+          "url": "https://github.com/DawsSangio/vkd3d-proton/releases/tag/aot-no-view-instancing-1",
+          "by": "DawsSangio"
+        }
       ]
     }
   ]

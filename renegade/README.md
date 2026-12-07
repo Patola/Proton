@@ -78,6 +78,8 @@ Adding a fix
 2. Add an entry to `fixes.json` and commit it on `proton-renegade`:
    - `id`: short name used on the command line;
    - `game`, `kind`, `steam_appid` (or `mod_url`);
+   - `guide`: a setup guide in `renegade/games/`, for fixes that need more
+     than choosing this Proton;
    - `problem`, `cause`, `fix`, `component`: what players see, why, and what
      the fix changes;
    - `valve_report`: Valve's report for the game, if any (`url`, optional
@@ -90,8 +92,8 @@ Adding a fix
      component (`proton`, or a submodule path such as `wine`), each with the
      `repo` it can be fetched from;
    - `credit`: who made the fix, and whether an LLM helped;
-   - `tested`, `released_as`: where and how it was tested, and earlier
-     releases.
+   - `tested`: one entry per build it was tested in (`in`, `url`, `text`),
+     newest first; `released_as`: earlier releases of the fix.
 3. Build with it:
 
    ```bash
