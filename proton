@@ -1819,6 +1819,11 @@ class Session:
             #nvidia override
             self.env["__GL_ExtensionStringVersion"] = "17700"
 
+        #DOOM VFR: with DCC, RADV draws only one eye, or a black 3D picture.
+        #Mesa's drirc disables DCC for DOOM (2016), but not for DOOM VFR.
+        if os.environ.get("SteamGameId", 0) == "650000" and "radv_disable_dcc" not in self.env:
+            self.env["radv_disable_dcc"] = "true"
+
         if os.environ.get("SteamGameId", 0) in [
                 "661920", #Claybook
                 "558260", #Gravel
