@@ -228,7 +228,7 @@
       "tested": [
         {
           "in": "proton-renegade-11.0-20261207 plus this fix (test build)",
-          "text": "With the general Wine fix: starts and plays; on an AMD Radeon RX 7900 XTX the menu showed only the left eye until DCC was disabled (`RADV_DEBUG=nodcc`), then both eyes; tested by Patola on 2026-12-08. The automatic DCC setting is not yet tested."
+          "text": "Starts and plays with no launch options; both eyes render on an AMD Radeon RX 7900 XTX (Mesa confirms the DCC setting is applied); tested by Patola on 2026-12-08. Without the DCC setting the menu showed only the left eye."
         }
       ],
       "released_as": [],
