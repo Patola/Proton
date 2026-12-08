@@ -196,10 +196,10 @@
       "game": "DOOM VFR",
       "kind": "Steam game, VR",
       "steam_appid": 650000,
-      "problem": "Quits at startup with \"FATAL ERROR: vkAcquireNextImageKHR failed with error (VK_SUBOPTIMAL_KHR)\". It last worked in Proton 5.13.",
-      "cause": "The game creates its 1920x1080 swapchain while its window is still 32x32, so the first image request returns `VK_SUBOPTIMAL_KHR`, and the game treats anything but `VK_SUCCESS` there as fatal. On Windows it never gets that result there.",
-      "fix": "For this game only, Wine returns `VK_SUCCESS` instead of `VK_SUBOPTIMAL_KHR` from `vkAcquireNextImageKHR()`, which is what ploki's patch of the game does.",
-      "component": "wine",
+      "problem": "Quits at startup with \"FATAL ERROR: vkAcquireNextImageKHR failed with error (VK_SUBOPTIMAL_KHR)\"; it last worked in Proton 5.13. On AMD GPUs (RADV) the picture can also show only the left eye, or be black in 3D.",
+      "cause": "The game creates its swapchain at a fixed size while its window is still 32x32, so the first image request returns `VK_SUBOPTIMAL_KHR`, and the game treats anything but `VK_SUCCESS` there as fatal. Windows presents such a swapchain scaled and doesn't report it. Separately, RADV's DCC compression breaks the game's rendering; Mesa already turns DCC off for DOOM (2016), same engine, but not for DOOM VFR.",
+      "fix": "Wine reports `VK_SUBOPTIMAL_KHR` only for window changes after a swapchain is created, as Windows does; a size the game chose at creation is presented scaled. This is a general change, not a DOOM VFR special case, and the first of its two commits also stops Wine from dropping the game's swapchain extensions (the bug traced in [ValveSoftware/Proton#1026](https://github.com/ValveSoftware/Proton/issues/1026)). Proton also sets `radv_disable_dcc=true` for this game.",
+      "component": "wine (win32u), proton",
       "valve_report": {
         "url": "https://github.com/ValveSoftware/Proton/issues/5245"
       },
@@ -207,21 +207,32 @@
       "why": "Reported in 2021. On 2026-11-22 ploki found the cause by disassembling the game and posted a workaround that patches the game in memory at every launch, suggesting the Proton-side fix used here. As of 2026-12-08 Valve has not taken it up. Written with Claude.",
       "branch": "doom-vfr-suboptimal",
       "commits": {
+        "proton": [
+          {
+            "commit": "7142135f4ce42de829b8db7bf548b1444e7709fa",
+            "repo": "https://github.com/Patola/Proton"
+          }
+        ],
         "wine": [
           {
-            "commit": "d05e2803432432c25dcdc73248b5df82474e9678",
+            "commit": "bfcde15e75bfe677c7e6719e80d21b6ab6b3d816",
+            "repo": "https://github.com/Patola/wine"
+          },
+          {
+            "commit": "65ff62d85647b0c4cb4394f71b120551a84db5f5",
             "repo": "https://github.com/Patola/wine"
           }
         ]
       },
-      "credit": "Cause found by [ploki](https://github.com/ploki) in Valve's report. Fix by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
+      "credit": "[ploki](https://github.com/ploki) found both causes in Valve's report; [jonah-andermin](https://github.com/jonah-andermin) traced the swapchain extension bug in Dark Souls: Remastered's report. Fixes by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
         {
           "in": "proton-renegade-11.0-20261207 plus this fix (test build)",
-          "text": "Starts and plays with no launch options: menus, starting a game, no graphical problems; AMD Radeon RX 7900 XTX; tested by Patola on 2026-12-08. ploki's `RADV_DEBUG=nodcc` (black 3D on RDNA4) was not needed on this card."
+          "text": "With the general Wine fix: starts and plays; on an AMD Radeon RX 7900 XTX the menu showed only the left eye until DCC was disabled (`RADV_DEBUG=nodcc`), then both eyes; tested by Patola on 2026-12-08. The automatic DCC setting is not yet tested."
         }
       ],
-      "released_as": []
+      "released_as": [],
+      "usage": "No launch options are needed. The game has no stick turning: turn physically, with a SteamVR controller binding for your controller such as the Recommended one, and the game's smooth locomotion option if you like. The console binds posted on Steam's forums for Index controllers don't help on Steam Frame or Touch controllers."
     }
   ]
 }
