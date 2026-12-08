@@ -190,6 +190,38 @@
         }
       ],
       "released_as": []
+    },
+    {
+      "id": "doomvfr",
+      "game": "DOOM VFR",
+      "kind": "Steam game, VR",
+      "steam_appid": 650000,
+      "problem": "Quits at startup with \"FATAL ERROR: vkAcquireNextImageKHR failed with error (VK_SUBOPTIMAL_KHR)\". It last worked in Proton 5.13.",
+      "cause": "The game creates its 1920x1080 swapchain while its window is still 32x32, so the first image request returns `VK_SUBOPTIMAL_KHR`, and the game treats anything but `VK_SUCCESS` there as fatal. On Windows it never gets that result there.",
+      "fix": "For this game only, Wine returns `VK_SUCCESS` instead of `VK_SUBOPTIMAL_KHR` from `vkAcquireNextImageKHR()`, which is what ploki's patch of the game does.",
+      "component": "wine",
+      "valve_report": {
+        "url": "https://github.com/ValveSoftware/Proton/issues/5245"
+      },
+      "reason": "No fix from Valve; the workaround patches the game",
+      "why": "Reported in 2021. On 2026-11-22 ploki found the cause by disassembling the game and posted a workaround that patches the game in memory at every launch, suggesting the Proton-side fix used here. As of 2026-12-08 Valve has not taken it up. Written with Claude.",
+      "branch": "doom-vfr-suboptimal",
+      "commits": {
+        "wine": [
+          {
+            "commit": "d05e2803432432c25dcdc73248b5df82474e9678",
+            "repo": "https://github.com/Patola/wine"
+          }
+        ]
+      },
+      "credit": "Cause found by [ploki](https://github.com/ploki) in Valve's report. Fix by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261207 plus this fix (test build)",
+          "text": "Starts and plays with no launch options: menus, starting a game, no graphical problems; AMD Radeon RX 7900 XTX; tested by Patola on 2026-12-08. ploki's `RADV_DEBUG=nodcc` (black 3D on RDNA4) was not needed on this card."
+        }
+      ],
+      "released_as": []
     }
   ]
 }
