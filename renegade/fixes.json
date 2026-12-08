@@ -158,6 +158,38 @@
           "by": "DawsSangio"
         }
       ]
+    },
+    {
+      "id": "sombre",
+      "game": "Scanner Sombre",
+      "kind": "Steam game, VR",
+      "steam_appid": 475190,
+      "problem": "In VR, the game crashes when you start a new game, while the first level loads.",
+      "cause": "The game restarts OpenVR on every level load (Unity 5.4). Proton freed its OpenVR function tables when OpenVR shut down and made new ones, often at the same addresses but with different functions behind them. Mono caches its native call wrappers by address, so after the restart the game called `IVRSettings::GetBool` through the wrapper made for `IVROverlay::GetOverlayName` and crashed.",
+      "fix": "Proton's vrclient keeps each OpenVR function table for the life of the process and hands the same one out again after OpenVR restarts, pointed at the new interface. That is how Windows behaves, where these tables are static in vrclient.dll.",
+      "component": "vrclient",
+      "valve_report": {
+        "url": "https://github.com/ValveSoftware/Proton/issues/10296"
+      },
+      "reason": "No answer on Valve's report",
+      "why": "MaxandreOgeret reported it on 2026-10-22 with the cause and a proposed fix, but without a patch. As of 2026-12-08 Valve has not replied. This fix follows that analysis and was written with Claude.",
+      "branch": "scanner-sombre-vrclient-fntables",
+      "commits": {
+        "proton": [
+          {
+            "commit": "85219e00efc2e7bea6c51375c46091b774f63090",
+            "repo": "https://github.com/Patola/Proton"
+          }
+        ]
+      },
+      "credit": "Cause found by [MaxandreOgeret](https://github.com/MaxandreOgeret) in Valve's report. Fix by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261207 plus this fix (test build)",
+          "text": "SteamVR: the first level loads after the OpenVR restart, no crash; tested by Patola on 2026-12-08. Not yet tested with WiVRn."
+        }
+      ],
+      "released_as": []
     }
   ]
 }
