@@ -107,8 +107,8 @@ To take a fix out (for example when Valve fixes the game its own way):
 `renegade/renegade.py build --remove ID`.
 
 
-Building and testing
---------------------
+Building
+--------
 
 Pick the release tag first: `proton-renegade-<version>-<date>` from the base,
 for example `proton-renegade-11.0-20261207`, with `-2`, `-3` for later builds
@@ -124,7 +124,60 @@ make redist
 cd $src
 ```
 
-Test every game in the build's list with the result before releasing it.
+Then test it as described below. A build that passes is released as it is,
+without building again.
+
+
+Testing with `proton-renegade-test`
+-----------------------------------
+
+Every build is tested through one compatibility tool that is never renamed or
+removed: `proton-renegade-test`. Games stay set to it, and each new build
+simply overwrites it, so Steam picks it up without a restart (only the very
+first install needs one).
+
+1. **Install the build over the test tool.** It is built under the release
+   name; copying it in renames it to `proton-renegade-test`:
+
+   ```bash
+   test_tool=~/.steam/root/compatibilitytools.d/proton-renegade-test
+   mkdir -p $test_tool
+   rsync -a --delete ../build-$tag/redist/ $test_tool/
+   sed -i -E 's/^(\s*)"[^"]+" \/\/ Internal name of this tool/\1"proton-renegade-test" \/\/ Internal name of this tool/; s/"display_name" "[^"]*"/"display_name" "proton-renegade-test"/' $test_tool/compatibilitytool.vdf
+   cat $test_tool/version
+   ```
+
+   For Flatpak Steam, the folder is
+   `~/.var/app/com.valvesoftware.Steam/data/Steam/compatibilitytools.d/`. Keep
+   both the internal name and the display name exactly `proton-renegade-test`:
+   if either changes, Steam needs a restart and loses track of which games use
+   the tool. `version` names the build the tool holds now.
+
+2. **Set each game under test to it,** once: the game's **Properties →
+   Compatibility** → "Force the use of a specific Steam Play compatibility
+   tool" → `proton-renegade-test`.
+
+3. **Run each game** with `PROTON_LOG=1 %command%`, plus the launch options its
+   entry in `fixes.json` asks for (`usage`). Rename each log,
+   `~/steam-<appid>.log`, after the headset and runtime, for example
+   `steam-475190-frame-steamvr.log`.
+
+4. **What to test:**
+   - a new fix: its game, checking that the `problem` in its entry is gone;
+   - a new base (after `renegade/renegade.py build`): every game in the build
+     (`fixes` in `renegade/state.json`), as a regression test. Valve's changes
+     can break a fix that passed before, as happened to Scanner Sombre's first
+     fix on the 2026-12-10 base.
+
+   Where possible, test on more than one headset and runtime (for example a
+   Steam Frame with SteamVR and a Meta Quest 3 with WiVRn or SteamVR), and
+   note which one each result comes from.
+
+5. **Record the results** at the top of the fix's `tested` list in
+   `fixes.json`: the build (`in`, with the release `url` once it is
+   published), headset and runtime, what was checked, who tested and when.
+   Commit, then run `renegade/renegade.py build --base <the same base>` so the
+   README's list shows them.
 
 
 Releasing
