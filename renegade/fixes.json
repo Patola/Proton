@@ -38,6 +38,11 @@
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
         {
+          "in": "proton-renegade-11.0-20261210",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
+          "text": "Starts and plays. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
+        },
+        {
           "in": "proton-renegade-11.0-20261207",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207",
           "text": "works; tested by Patola on 2026-12-07."
@@ -98,6 +103,11 @@
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic). The DSVR mod itself is from [talemann-vr.com](https://talemann-vr.com/DeadSpace/instructions.html).",
       "tested": [
         {
+          "in": "proton-renegade-11.0-20261210",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
+          "text": "The game shows in the headset. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
+        },
+        {
           "in": "proton-renegade-11.0-20261207",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207",
           "text": "works; tested by Patola on 2026-12-07."
@@ -140,6 +150,11 @@
       },
       "credit": "[DawsSangio](https://github.com/DawsSangio) found the cause and wrote the workaround, with Claude (Anthropic). The commit is carried here with DawsSangio as its author.",
       "tested": [
+        {
+          "in": "proton-renegade-11.0-20261210",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
+          "text": "The VR world is drawn correctly. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
+        },
         {
           "in": "proton-renegade-11.0-20261207",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207",
@@ -185,8 +200,13 @@
       "credit": "Cause found by [MaxandreOgeret](https://github.com/MaxandreOgeret) in Valve's report. Fix by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
         {
-          "in": "proton-renegade-11.0-20261207 plus the first version of this fix (test build)",
-          "text": "SteamVR: the first level loaded; tested by Patola on 2026-12-08. On the 2026-12-10 base that version crashed after the level load (an `IVRSystem` call on a freed object), which the current version addresses; not yet retested."
+          "in": "proton-renegade-11.0-20261210",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
+          "text": "New Game loads the first level and plays after the game's OpenVR restart, no crash. Not yet tested on WiVRn. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
+        },
+        {
+          "in": "proton-renegade-11.0-20261207 plus a first version of this fix (test build)",
+          "text": "That version kept only the function tables: it passed on 2026-12-08, but on the 2026-12-10 base the game then crashed calling `IVRSystem` on a freed object."
         }
       ],
       "released_as": []
@@ -226,6 +246,11 @@
       },
       "credit": "[ploki](https://github.com/ploki) found both causes in Valve's report; [jonah-andermin](https://github.com/jonah-andermin) traced the swapchain extension bug in Dark Souls: Remastered's report. Fixes by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
+        {
+          "in": "proton-renegade-11.0-20261210",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
+          "text": "Starts and plays with no launch options; both eyes render. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
+        },
         {
           "in": "proton-renegade-11.0-20261207 plus this fix (test build)",
           "text": "Starts and plays with no launch options; both eyes render on an AMD Radeon RX 7900 XTX (Mesa confirms the DCC setting is applied); tested by Patola on 2026-12-08. Without the DCC setting the menu showed only the left eye."
