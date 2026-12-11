@@ -491,36 +491,115 @@ done:
     return is_hmd_present;
 }
 
-static struct w_iface *ivrclientcore_get_generic_interface( struct u_iface object, const char *name_and_version, struct client_core_data *user_data )
+/* On Windows the interfaces vrclient.dll hands out, plain and "FnTable:" alike, are static: the
+ * same pointer keeps working across VR_Shutdown() / VR_Init() and reaches the current session.
+ * Applications rely on that: Unity 5.x restarts OpenVR on every level load and keeps using
+ * interfaces it got before the restart (Scanner Sombre), and Mono caches its native call wrappers
+ * by function pointer, so freed and reallocated thunks end up called through the wrong wrapper.
+ * Keep one object per interface version for the life of the process, hand out the same one
+ * again, and point every kept object at the new session's interface after Init(). */
+struct cached_interface
 {
-    struct w_iface *win_object;
-    struct generic_interface *iface;
-    iface_destructor destructor;
+    char *name_and_version;
+    struct w_iface *object;
+};
 
-    TRACE( "%#I64x %p\n", object.handle, name_and_version );
+static SRWLOCK cached_interfaces_lock = SRWLOCK_INIT;
+static struct cached_interface *cached_interfaces;
+static SIZE_T cached_interfaces_size, cached_interfaces_count;
 
-    if (!(win_object = create_win_interface(name_and_version, object)))
+static struct w_iface *get_cached_interface( struct u_iface object, const char *name_and_version )
+{
+    struct w_iface *win_object = NULL;
+    char *name;
+    SIZE_T i;
+
+    AcquireSRWLockExclusive( &cached_interfaces_lock );
+
+    for (i = 0; i < cached_interfaces_count; ++i)
     {
-        ERR("Failed to create win object %s.\n", name_and_version);
-        return NULL;
+        if (strcmp( cached_interfaces[i].name_and_version, name_and_version )) continue;
+        win_object = cached_interfaces[i].object;
+        TRACE( "Reusing %s %p, u_iface %#I64x -> %#I64x.\n", name_and_version, win_object,
+               win_object->u_iface.handle, object.handle );
+        win_object->u_iface = object;
+        break;
     }
 
-    if ((destructor = find_iface_destructor( name_and_version )))
+    if (!win_object && (win_object = create_win_interface( name_and_version, object )))
     {
-        EnterCriticalSection(&user_data->critical_section);
-        if (array_reserve((void **)&user_data->created_interfaces,
-                &user_data->created_interfaces_size, user_data->created_interface_count + 1,
-                sizeof(*user_data->created_interfaces)))
+        if (array_reserve( (void **)&cached_interfaces, &cached_interfaces_size, cached_interfaces_count + 1,
+                           sizeof(*cached_interfaces) ) &&
+            (name = HeapAlloc( GetProcessHeap(), 0, strlen( name_and_version ) + 1 )))
         {
-            iface = &user_data->created_interfaces[user_data->created_interface_count++];
-            iface->object = win_object;
-            iface->dtor = destructor;
+            strcpy( name, name_and_version );
+            cached_interfaces[cached_interfaces_count].name_and_version = name;
+            cached_interfaces[cached_interfaces_count].object = win_object;
+            ++cached_interfaces_count;
         }
         else
         {
-            ERR("Failed to add interface to array.\n");
+            ERR( "Failed to remember %s, it will not be reused.\n", name_and_version );
         }
-        LeaveCriticalSection(&user_data->critical_section);
+    }
+
+    ReleaseSRWLockExclusive( &cached_interfaces_lock );
+    return win_object;
+}
+
+/* After Init(), point every kept interface at the interface of the new session. */
+static void refresh_cached_interfaces( struct u_iface client_core, BOOL client_core_003 )
+{
+    SIZE_T i;
+
+    AcquireSRWLockExclusive( &cached_interfaces_lock );
+
+    for (i = 0; i < cached_interfaces_count; ++i)
+    {
+        const char *name = cached_interfaces[i].name_and_version;
+        struct u_iface u_iface = {0};
+        uint32_t error = 0;
+
+        if (!strncmp( name, "FnTable:", 8 )) name += 8;
+        if (client_core_003)
+        {
+            struct IVRClientCore_IVRClientCore_003_GetGenericInterface_params params =
+                {.u_iface = client_core, .pchNameAndVersion = name, .peError = &error};
+            VRCLIENT_CALL( IVRClientCore_IVRClientCore_003_GetGenericInterface, &params );
+            u_iface = params._ret;
+        }
+        else
+        {
+            struct IVRClientCore_IVRClientCore_002_GetGenericInterface_params params =
+                {.u_iface = client_core, .pchNameAndVersion = name, .peError = &error};
+            VRCLIENT_CALL( IVRClientCore_IVRClientCore_002_GetGenericInterface, &params );
+            u_iface = params._ret;
+        }
+
+        if (!u_iface.handle)
+        {
+            WARN( "%s is not available after Init(), error %u.\n", cached_interfaces[i].name_and_version, error );
+            continue;
+        }
+        TRACE( "%s %p: u_iface %#I64x -> %#I64x.\n", cached_interfaces[i].name_and_version,
+               cached_interfaces[i].object, cached_interfaces[i].object->u_iface.handle, u_iface.handle );
+        cached_interfaces[i].object->u_iface = u_iface;
+    }
+
+    ReleaseSRWLockExclusive( &cached_interfaces_lock );
+}
+
+static struct w_iface *ivrclientcore_get_generic_interface( struct u_iface object, const char *name_and_version, struct client_core_data *user_data )
+{
+    struct w_iface *win_object;
+
+    TRACE( "%#I64x %p\n", object.handle, name_and_version );
+
+    /* Interfaces are kept across Cleanup(), see get_cached_interface(). */
+    if (!(win_object = get_cached_interface( object, name_and_version )))
+    {
+        ERR("Failed to create win object %s.\n", name_and_version);
+        return NULL;
     }
 
     if (name_and_version && !strncmp(name_and_version, "FnTable:", 8))
@@ -657,6 +736,7 @@ uint32_t __thiscall winIVRClientCore_IVRClientCore_002_Init( struct w_iface *_th
 
     VRCLIENT_CALL( IVRClientCore_IVRClientCore_002_Init, &params );
     if (params._ret) WARN( "error %#x\n", params._ret );
+    else refresh_cached_interfaces( _this->u_iface, FALSE );
     return params._ret;
 }
 
@@ -734,7 +814,11 @@ uint32_t __thiscall winIVRClientCore_IVRClientCore_003_Init( struct w_iface *_th
     VRCLIENT_CALL( IVRClientCore_IVRClientCore_003_Init, &params );
 
     if (params._ret) WARN( "error %#x\n", params._ret );
-    else compositor_data.u_client_core_iface = params.u_iface;
+    else
+    {
+        compositor_data.u_client_core_iface = params.u_iface;
+        refresh_cached_interfaces( _this->u_iface, TRUE );
+    }
 
     return params._ret;
 }
