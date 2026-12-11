@@ -32,6 +32,88 @@ This list is generated from [renegade/fixes.json](renegade/fixes.json) each
 time a build is made.
 
 <!-- renegade-fixes:begin -->
+| Game or mod | Type | Valve's report | Why it is here |
+|---|---|---|---|
+| [Little Nightmares VR: Altered Echoes](#little-nightmares-vr-altered-echoes) | Steam game, VR | [#9836](https://github.com/ValveSoftware/Proton/issues/9836) | Refused upstream (LLM policy) |
+| [Dead Space (2008) with the Dead Space VR mod (DSVR)](#dead-space-2008-with-the-dead-space-vr-mod-dsvr) · [setup guide](renegade/games/DeadSpaceVR.md) | VR mod, Steam or GOG game | [#293](https://github.com/ValveSoftware/Proton/issues/293) | Not sent upstream: Valve's LLM policy covers its Wine |
+| [Aces of Thunder](#aces-of-thunder) | Steam game, VR | [#9464](https://github.com/ValveSoftware/Proton/issues/9464) | Proposed on Valve's report, not picked up yet |
+| [Scanner Sombre](#scanner-sombre) | Steam game, VR | [#10296](https://github.com/ValveSoftware/Proton/issues/10296) | No answer on Valve's report |
+| [DOOM VFR](#doom-vfr) | Steam game, VR | [#5245](https://github.com/ValveSoftware/Proton/issues/5245) | No fix from Valve; the workaround patches the game |
+
+### Little Nightmares VR: Altered Echoes
+
+[Steam 2482940](https://store.steampowered.com/app/2482940/)
+
+- **Problem with Valve's Proton:** Crashes at startup. It only ran with `PROTON_LOG=+openxr` in the launch options.
+- **Cause:** The game's Unity OpenXR plugin creates its Vulkan device twice. On the second call it passes queue settings that live in stack memory that has already been reused, so Proton reads garbage (in the crashing case, a request for about 4 billion queues). The extra logging of `+openxr` happened to leave usable bytes in that memory.
+- **Fix:** wineopenxr checks the game's queue requests against what the GPU offers before creating the device. Valid requests pass through untouched, so other OpenXR games are not affected; invalid ones are dropped or clamped, and a `fixme:openxr:sanitize_queue_create_infos` line is logged when that happens. In `wineopenxr`: branch [`lnvr-wineopenxr-queues`](https://github.com/Patola/Proton/tree/lnvr-wineopenxr-queues).
+- **Valve's report:** [ValveSoftware/Proton#9836](https://github.com/ValveSoftware/Proton/issues/9836).
+- **Why it is here:** Sent to Valve as [ValveSoftware/Proton#10463](https://github.com/ValveSoftware/Proton/pull/10463) on 2026-12-07. Valve closed it the same day, pointing to its LLM policy.
+- **Credit:** Cláudio 'Patola' Sampaio, with Claude (Anthropic).
+- **Tested:**
+  - in [proton-renegade-11.0-20261210](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210): Starts and plays. Steam Frame through SteamVR; tested by Patola on 2026-12-11.
+  - in [proton-renegade-11.0-20261207](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207): works; tested by Patola on 2026-12-07.
+  - in [proton-11.0-3-lnvr1](https://github.com/Patola/Proton/releases/tag/proton-11.0-3-lnvr1): AMD Radeon RX 7900 XTX (RADV, Mesa 26.3.1); Steam Frame and Meta Quest 3 through SteamVR 2.19.6 beta and WiVRn.
+
+### Dead Space (2008) with the Dead Space VR mod (DSVR)
+
+[Steam 17470](https://store.steampowered.com/app/17470/) · [the mod](https://talemann-vr.com/DeadSpace/instructions.html) · **[setup guide](renegade/games/DeadSpaceVR.md)**
+
+- **Problem with Valve's Proton:** With the VR mod installed, the game runs but the headset shows only a black or flickering image.
+- **Cause:** The mod copies each frame from the game's D3D9 renderer into shared D3D11 textures guarded by keyed mutexes. Wine handled `VK_KHR_win32_keyed_mutex` with `vkQueueSubmit` wrongly: every mutex lookup failed, and once that was fixed the GPU received garbage semaphore values.
+- **Fix:** One Wine commit, `win32u: Fix VK_KHR_win32_keyed_mutex for vkQueueSubmit.`, fixes three bugs in win32u and winevulkan. In `wine`: branch [`dsvr-bleeding-edge`](https://github.com/Patola/wine/tree/dsvr-bleeding-edge) in Patola/wine, used by the Proton branch [`dsvr-bleeding-edge`](https://github.com/Patola/Proton/tree/dsvr-bleeding-edge).
+- **Valve's report:** [ValveSoftware/Proton#293](https://github.com/ValveSoftware/Proton/issues/293). Valve's report for the game itself. The VR mod's problem was [reported there](https://github.com/ValveSoftware/Proton/issues/293#issuecomment-7498173624) on 2026-12-07.
+- **Why it is here:** The fix is in Wine. Valve's LLM policy rules out LLM-written contributions to Proton and to its Wine submodule, and this fix was written with Claude, so it was not sent.
+- **How to use it:** Installing the mod is not enough. Follow the [Dead Space VR setup guide](renegade/games/DeadSpaceVR.md): it installs the mod with Protontricks, prepares `Dead Space.exe` with `dsvr-patch-exe.sh` (attached to the release; on Linux the mod's installer cannot do this step), and sets these launch options: `PROTON_USE_WOW64=1 WINEDLLOVERRIDES="dinput8=n,b;openxr_loader=n,b;d3d9_dxvk=n,b;dsvr_tex=n,b;dsvr_core=n,b" %command%`.
+- **Credit:** Cláudio 'Patola' Sampaio, with Claude (Anthropic). The DSVR mod itself is from [talemann-vr.com](https://talemann-vr.com/DeadSpace/instructions.html).
+- **Tested:**
+  - in [proton-renegade-11.0-20261210](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210): The game shows in the headset. Steam Frame through SteamVR; tested by Patola on 2026-12-11.
+  - in [proton-renegade-11.0-20261207](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207): works; tested by Patola on 2026-12-07.
+  - in [proton-dsvr-11.0-20261205](https://github.com/Patola/Proton/releases/tag/proton-dsvr-11.0-20261205): Steam version, intro and early gameplay; Steam Frame through SteamVR; AMD Radeon RX 7900 XTX.
+
+### Aces of Thunder
+
+[Steam 2754090](https://store.steampowered.com/app/2754090/)
+
+- **Problem with Valve's Proton:** In VR the world is drawn wrong: an upside-down plane over a lake, with shapes floating around.
+- **Cause:** The game's VR multiview renders both eyes to the same render target array index, which vkd3d-proton cannot express.
+- **Fix:** vkd3d-proton tells the game it has no view instancing (the `ATTEMPTS_COMPLEX_MULTIVIEW` workaround it already uses for Space Engineers 2), so the game uses its own stereo path without multiview. It is matched by Steam app ID, because War Thunder uses the same `aces.exe`. In `vkd3d-proton`: branch [`aot-no-view-instancing`](https://github.com/Patola/vkd3d-proton/tree/aot-no-view-instancing) in Patola/vkd3d-proton, used by the Proton branch [`aot-no-view-instancing`](https://github.com/Patola/Proton/tree/aot-no-view-instancing).
+- **Valve's report:** [ValveSoftware/Proton#9464](https://github.com/ValveSoftware/Proton/issues/9464).
+- **Why it is here:** DawsSangio posted the fix on Valve's report on 2026-11-30 and asked Valve to include it. As of 2026-12-07 it is in neither Proton nor vkd3d-proton. DawsSangio found and wrote it with the help of Claude, and says so in the report. The game's startup crash, which Valve fixed in bleeding-edge, is fixed here too, since Renegade is built on bleeding-edge.
+- **Credit:** [DawsSangio](https://github.com/DawsSangio) found the cause and wrote the workaround, with Claude (Anthropic). The commit is carried here with DawsSangio as its author.
+- **Tested:**
+  - in [proton-renegade-11.0-20261210](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210): The VR world is drawn correctly. Steam Frame through SteamVR; tested by Patola on 2026-12-11.
+  - in [proton-renegade-11.0-20261207](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261207): works; tested by Patola on 2026-12-07.
+  - in [aot-no-view-instancing-1](https://github.com/DawsSangio/vkd3d-proton/releases/tag/aot-no-view-instancing-1): DawsSangio: NVIDIA RTX 4070 Super, Meta Quest 3 through WiVRn. Patola: AMD Radeon RX 7900 XTX (flights, plane changes, menus, walking around).
+
+### Scanner Sombre
+
+[Steam 475190](https://store.steampowered.com/app/475190/)
+
+- **Problem with Valve's Proton:** In VR, the game crashes when you start a new game, while the first level loads.
+- **Cause:** The game restarts OpenVR on every level load (Unity 5.4) and keeps using OpenVR interfaces it got before the restart. Proton destroyed them all when OpenVR shut down and created new ones afterwards, often at the same addresses with different functions behind them. The game then crashed either calling `IVRSettings::GetBool` through the wrapper Mono had made for `IVROverlay::GetOverlayName`, or calling `IVRSystem` on a freed object.
+- **Fix:** Proton's vrclient keeps every OpenVR interface for the life of the process, hands the same one out again, and points them all at the new session as soon as OpenVR starts again. That is how Windows behaves, where these interfaces are static in vrclient.dll. In `vrclient`: branch [`scanner-sombre-vrclient-fntables`](https://github.com/Patola/Proton/tree/scanner-sombre-vrclient-fntables).
+- **Valve's report:** [ValveSoftware/Proton#10296](https://github.com/ValveSoftware/Proton/issues/10296).
+- **Why it is here:** MaxandreOgeret reported it on 2026-10-22 with the cause and a proposed fix, but without a patch. As of 2026-12-08 Valve has not replied. This fix follows that analysis and was written with Claude.
+- **Credit:** Cause found by [MaxandreOgeret](https://github.com/MaxandreOgeret) in Valve's report. Fix by Cláudio 'Patola' Sampaio, with Claude (Anthropic).
+- **Tested:**
+  - in [proton-renegade-11.0-20261210](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210): New Game loads the first level and plays after the game's OpenVR restart, no crash. Not yet tested on WiVRn. Steam Frame through SteamVR; tested by Patola on 2026-12-11.
+  - in `proton-renegade-11.0-20261207 plus a first version of this fix (test build)`: That version kept only the function tables: it passed on 2026-12-08, but on the 2026-12-10 base the game then crashed calling `IVRSystem` on a freed object.
+
+### DOOM VFR
+
+[Steam 650000](https://store.steampowered.com/app/650000/)
+
+- **Problem with Valve's Proton:** Quits at startup with "FATAL ERROR: vkAcquireNextImageKHR failed with error (VK_SUBOPTIMAL_KHR)"; it last worked in Proton 5.13. On AMD GPUs (RADV) the picture can also show only the left eye, or be black in 3D.
+- **Cause:** The game creates its swapchain at a fixed size while its window is still 32x32, so the first image request returns `VK_SUBOPTIMAL_KHR`, and the game treats anything but `VK_SUCCESS` there as fatal. Windows presents such a swapchain scaled and doesn't report it. Separately, RADV's DCC compression breaks the game's rendering; Mesa already turns DCC off for DOOM (2016), same engine, but not for DOOM VFR.
+- **Fix:** Wine reports `VK_SUBOPTIMAL_KHR` only for window changes after a swapchain is created, as Windows does; a size the game chose at creation is presented scaled. This is a general change, not a DOOM VFR special case, and the first of its two commits also stops Wine from dropping the game's swapchain extensions (the bug traced in [ValveSoftware/Proton#1026](https://github.com/ValveSoftware/Proton/issues/1026)). Proton also sets `radv_disable_dcc=true` for this game. In `wine (win32u), proton`: branch [`doom-vfr-suboptimal`](https://github.com/Patola/Proton/tree/doom-vfr-suboptimal).
+- **Valve's report:** [ValveSoftware/Proton#5245](https://github.com/ValveSoftware/Proton/issues/5245).
+- **Why it is here:** Reported in 2021. On 2026-11-22 ploki found the cause by disassembling the game and posted a workaround that patches the game in memory at every launch, suggesting the Proton-side fix used here. As of 2026-12-08 Valve has not taken it up. Written with Claude.
+- **How to use it:** No launch options are needed. The game has no stick turning: turn physically, with a SteamVR controller binding for your controller such as the Recommended one, and the game's smooth locomotion option if you like. The console binds posted on Steam's forums for Index controllers don't help on Steam Frame or Touch controllers.
+- **Credit:** [ploki](https://github.com/ploki) found both causes in Valve's report; [jonah-andermin](https://github.com/jonah-andermin) traced the swapchain extension bug in Dark Souls: Remastered's report. Fixes by Cláudio 'Patola' Sampaio, with Claude (Anthropic).
+- **Tested:**
+  - in [proton-renegade-11.0-20261210](https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210): Starts and plays with no launch options; both eyes render. Steam Frame through SteamVR; tested by Patola on 2026-12-11.
+  - in `proton-renegade-11.0-20261207 plus this fix (test build)`: Starts and plays with no launch options; both eyes render on an AMD Radeon RX 7900 XTX (Mesa confirms the DCC setting is applied); tested by Patola on 2026-12-08. Without the DCC setting the menu showed only the left eye.
 <!-- renegade-fixes:end -->
 
 
