@@ -88,6 +88,8 @@ Adding a fix
    - `reason` (one line, for the table) and `why` (the full story: refused,
      never answered, or not sent, with links);
    - `usage`: anything players must do besides choosing this Proton;
+   - `other_games`: other games the fix probably helps too, and how to report
+     them;
    - `assets`: files from the repository to attach to releases;
    - `branch`, `commits`: the game branch, and the commits taken from it, by
      component (`proton`, or a submodule path such as `wine`), each with the
