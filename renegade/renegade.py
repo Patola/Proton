@@ -502,6 +502,8 @@ def render_fixes(manifest, state, link_base, headings):
         out.append(f"- **Why it is here:** {f['why']}")
         if f.get("usage"):
             out.append(f"- **How to use it:** {f['usage']}")
+        if f.get("other_games"):
+            out.append(f"- **Other games:** {f['other_games']}")
         out.append(f"- **Credit:** {f['credit']}")
         out.append("- **Tested:**")
         for t in f.get("tested", []):
