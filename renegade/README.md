@@ -93,7 +93,12 @@ Adding a fix
      `repo` it can be fetched from;
    - `credit`: who made the fix, and whether an LLM helped;
    - `tested`: one entry per build it was tested in (`in`, `url`, `text`),
-     newest first; `released_as`: earlier releases of the fix.
+     newest first; `released_as`: earlier releases of the fix;
+   - `in_progress`: `true` while the work is built in but does not fix its game
+     yet. It is then left out of the list of fixed games and listed under
+     "In progress (not fixed yet)" in the README and "Work in progress" in the
+     release notes, with `progress` saying how far it has got. Remove both once
+     the game works.
 3. Build with it:
 
    ```bash
