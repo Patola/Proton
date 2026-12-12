@@ -258,6 +258,44 @@
       ],
       "released_as": [],
       "usage": "No launch options are needed. The game has no stick turning: turn physically, with a SteamVR controller binding for your controller such as the Recommended one, and the game's smooth locomotion option if you like. The console binds posted on Steam's forums for Index controllers don't help on Steam Frame or Touch controllers."
+    },
+    {
+      "id": "beauties",
+      "game": "I'm Surrounded by Classical Beauties!",
+      "kind": "Steam game, flatscreen and VR",
+      "steam_appid": 2765200,
+      "in_progress": true,
+      "progress": "Stage 1 of 4: the game no longer crashes at startup and hands its video keys to Wine, but its videos do not play yet (a black screen with music). Next: decrypting and playing the HLS videos, then frame-server output, then VR.",
+      "problem": "Crashes at startup, in flatscreen and VR mode alike: a Unity crash report flashes and the game quits.",
+      "cause": "Its video plugin, AVPro Video, plays the game's encrypted HLS videos through Windows' WinRT `MediaPlayer` and `AdaptiveMediaSource`, with the game supplying the keys at runtime. Wine's `MediaPlayer` is a stub and `AdaptiveMediaSource` does not exist, so AVPro crashes on its first call.",
+      "fix": "Wine gets the WinRT playback classes AVPro uses: `MediaPlayer` with its playback session and frame server, `MediaPlaybackItem`, `MediaSource`, and an HLS `AdaptiveMediaSource` that asks the game for each resource, as Windows does.",
+      "component": "wine",
+      "valve_report": {
+        "url": "https://github.com/ValveSoftware/Proton/issues/10481"
+      },
+      "reason": "No Wine or Proton implementation of these Windows APIs",
+      "why": "Neither Wine, wine-staging nor GE-Proton implement Windows' WinRT media playback beyond a stub, so the game fails on all of them. Written with Claude.",
+      "branch": "classical-beauties-winrt-media",
+      "commits": {
+        "wine": [
+          {
+            "commit": "9248ba3d72f234e140045ff3dfb7a9a9fa9987c0",
+            "repo": "https://github.com/Patola/wine"
+          },
+          {
+            "commit": "8daad159768ed3d3ca02c670e61c24763b573ff3",
+            "repo": "https://github.com/Patola/wine"
+          }
+        ]
+      },
+      "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261210 plus this work (test build)",
+          "text": "Stage 1: starts without crashing; the game supplies its video keys; black screen with music where the first video should play. Flatscreen; tested by Patola on 2026-12-12."
+        }
+      ],
+      "released_as": []
     }
   ]
 }
