@@ -19,6 +19,8 @@ Valve's Proton. A fix is dropped once Valve's Proton fixes the game itself.
 > Proton Renegade is not made or supported by Valve. Please report problems
 > with it [here][issues], not on Valve's issue tracker.
 
+It is also an option on [Yakuda Connect](https://github.com/yakuda-stack/yakuda-connect/), a friendly GUI for WiVRn.
+
 [valve-proton]: https://github.com/ValveSoftware/Proton
 [llm-policy]: https://github.com/ValveSoftware/Proton#llm-policy
 [releases]: https://github.com/Patola/Proton/releases
