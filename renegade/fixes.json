@@ -325,7 +325,7 @@
         }
       ],
       "released_as": [],
-      "other_games": "The game plays its videos with AVPro Video's WinRT backend: encrypted HLS videos, with keys the game supplies at runtime, through Windows' `MediaPlayer` and `AdaptiveMediaSource`. Other interactive live-action (FMV) games that play their videos the same way will probably work with this build too, or need only small changes. The genre has many recent games from Chinese and Korean studios; this one is from Zhuangmengdie Technology, a Chinese studio. Suggestions and reports for such games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with the game's name and, if you can, a log from the launch options `PROTON_LOG=1 %command%`."
+      "other_games": "The game plays its videos with AVPro Video's WinRT backend: encrypted HLS videos, with keys the game supplies at runtime, through Windows' `MediaPlayer` and `AdaptiveMediaSource`. Other interactive live-action (FMV) games that play their videos the same way will probably work with this build too, or need only small changes. Suggestions and reports for such games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with the game's name and, if you can, a log from the launch options `PROTON_LOG=1 %command%`."
     }
   ]
 }
