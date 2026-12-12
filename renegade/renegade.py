@@ -408,7 +408,7 @@ def make_pin(top, onto, manifest, state, subs, trailers):
             in_progress = render_in_progress(manifest, state, link_base=None)
             if in_progress:
                 listing += ("\n\n### In progress (not fixed yet)\n\n"
-                            "This build also carries work on these games. They do not work with it yet.\n\n"
+                            "This build also carries unfinished work on these games: each says how far it works.\n\n"
                             + in_progress)
             put("README.md", f"{head}{README_BEGIN}\n{listing}\n{README_END}{tail}")
         tree = top.out("write-tree", env=env)
@@ -437,13 +437,16 @@ def absolute_links(text, link_base):
 
 
 def fix_branch_link(manifest, f):
-    """Where a fix's code lives: its game branch, in the fork it changes if any."""
+    """Where a fix's code lives: its game branch, in each fork it changes if any. A component of
+    several submodules is written as a comma-separated list ("wine, dxvk")."""
     repo = manifest["repository"]
-    fork = manifest["forks"].get(f["component"])
+    forks = [manifest["forks"][c] for c in (c.strip() for c in f["component"].split(","))
+             if c in manifest["forks"]]
     where = f"[`{f['branch']}`]({repo}/tree/{f['branch']})"
-    if fork:
-        where = (f"[`{f['branch']}`]({fork}/tree/{f['branch']}) in {fork.split('github.com/')[-1]}, "
-                 f"used by the Proton branch {where}")
+    if forks:
+        places = " and ".join(f"[`{f['branch']}`]({fork}/tree/{f['branch']}) in "
+                              f"{fork.split('github.com/')[-1]}" for fork in forks)
+        where = f"{places}, used by the Proton branch {where}"
     return where
 
 
@@ -529,7 +532,8 @@ def cmd_notes(args):
     in_progress = render_in_progress(manifest, state, link_base=f"{repo}/blob/{tag}")
     if in_progress:
         out += ["", "## Work in progress", "",
-                "This build also carries work on these games. They do not work with it yet.", "", in_progress]
+                "This build also carries unfinished work on these games: each says how far it works.", "",
+                in_progress]
     out += ["", "## Installation", "",
            f"1. Download `{tag}.tar.xz` and, to check it, `{tag}.sha512sum`:",
            "   ```bash", f"   sha512sum -c {tag}.sha512sum", "   ```",
