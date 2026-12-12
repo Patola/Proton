@@ -265,17 +265,15 @@
       "game": "I'm Surrounded by Classical Beauties!",
       "kind": "Steam game, flatscreen and VR",
       "steam_appid": 2765200,
-      "in_progress": true,
-      "progress": "Stages 1 to 3 of 4: flatscreen plays. The game's encrypted HLS videos are decrypted and played through Wine's media engine, on the game's own GPU device, through choices and the menus that loop while they wait. VR mode does not work yet: its 3D videos and stereo output are next.",
       "problem": "Crashes at startup, in flatscreen and VR mode alike: a Unity crash report flashes and the game quits.",
       "cause": "Its video plugin, AVPro Video, plays the game's encrypted HLS videos through Windows' WinRT `MediaPlayer` and `AdaptiveMediaSource`, with the game supplying the keys at runtime. Wine's `MediaPlayer` is a stub and `AdaptiveMediaSource` does not exist, so AVPro crashes on its first call.",
-      "fix": "Wine gets the WinRT playback classes AVPro uses: `MediaPlayer` with its playback session and frame server, `MediaPlaybackItem`, `MediaSource`, and an HLS `AdaptiveMediaSource` that asks the game for each resource, as Windows does. The renditions are decrypted (CENC `cbcs`), merged into one fragmented MP4 stream and played with Media Foundation's media engine, which copies the frames into the game's textures. DXVK gets `CreateDirect3D11SurfaceFromDXGISurface`, which AVPro uses to hand over those textures.",
+      "fix": "Wine gets the WinRT playback classes AVPro uses: `MediaPlayer` with its playback session and frame server, `MediaPlaybackItem`, `MediaSource`, and an HLS `AdaptiveMediaSource` that asks the game for each resource, as Windows does. The renditions are decrypted (CENC `cbcs`), merged into one fragmented MP4 stream and played with Media Foundation's media engine, which copies the frames into the game's textures; the media engine also learns to restart a video that has ended when it is played again, as Windows does. DXVK gets `CreateDirect3D11SurfaceFromDXGISurface`, which AVPro uses to hand over those textures.",
       "component": "wine, dxvk",
       "valve_report": {
         "url": "https://github.com/ValveSoftware/Proton/issues/10481"
       },
       "reason": "No Wine or Proton implementation of these Windows APIs",
-      "why": "Neither Wine, wine-staging nor GE-Proton implement Windows' WinRT media playback beyond a stub, so the game fails on all of them. Written with Claude.",
+      "why": "Neither Wine, wine-staging nor GE-Proton implement Windows' WinRT media playback beyond a stub, so the game fails on all of them. The fix was written with Claude, so it was not sent to Valve: Valve's LLM policy rules out LLM-written contributions to Proton and to its Wine submodule.",
       "branch": "classical-beauties-winrt-media",
       "commits": {
         "wine": [
@@ -302,6 +300,10 @@
           {
             "commit": "946c8c3266b1042480f82b409951987135b4475c",
             "repo": "https://github.com/Patola/wine"
+          },
+          {
+            "commit": "7a61e2da4a34a9354efbf7609cb72daf8d087bce",
+            "repo": "https://github.com/Patola/wine"
           }
         ],
         "dxvk": [
@@ -315,14 +317,15 @@
       "tested": [
         {
           "in": "proton-renegade-11.0-20261210 plus this work (test build)",
-          "text": "Stages 2 and 3: flatscreen plays. The intro, the settings, a new game and 15 videos into chapter 2, through several choices; each choice menu keeps looping until a choice is made; quit normally, no crash. Tested by Patola on 2026-12-12."
+          "text": "VR: shows in the headset with correct 3D, plays smoothly with the audio in sync; choices with the controllers; chapter select and the plot map load videos at once. Steam Frame through SteamVR 2.19.7; the Meta Quest 3 was not tested. Playing a chapter's last video again after it ended, fixed after the first VR test, was checked with a test program, not in the game. Tested by Patola on 2026-12-12."
         },
         {
           "in": "proton-renegade-11.0-20261210 plus this work (test build)",
-          "text": "Stage 1: starts without crashing; the game supplies its video keys; black screen with music where the first video should play. Flatscreen; tested by Patola on 2026-12-12."
+          "text": "Flatscreen: the intro, the settings, a new game and 15 videos into chapter 2, through several choices; each choice menu keeps looping until a choice is made; quits normally. Tested by Patola on 2026-12-12."
         }
       ],
-      "released_as": []
+      "released_as": [],
+      "other_games": "The game plays its videos with AVPro Video's WinRT backend: encrypted HLS videos, with keys the game supplies at runtime, through Windows' `MediaPlayer` and `AdaptiveMediaSource`. Other interactive live-action (FMV) games made the same way, several of them Japanese, will probably work with this build too, or need only small changes. Suggestions and reports for such games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with the game's name and, if you can, a log from the launch options `PROTON_LOG=1 %command%`."
     }
   ]
 }
