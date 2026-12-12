@@ -405,6 +405,11 @@ def make_pin(top, onto, manifest, state, subs, trailers):
             head, rest = readme.split(README_BEGIN, 1)
             _, tail = rest.split(README_END, 1)
             listing = render_fixes(manifest, state, link_base=None, headings="###")
+            in_progress = render_in_progress(manifest, state, link_base=None)
+            if in_progress:
+                listing += ("\n\n### In progress (not fixed yet)\n\n"
+                            "This build also carries work on these games. They do not work with it yet.\n\n"
+                            + in_progress)
             put("README.md", f"{head}{README_BEGIN}\n{listing}\n{README_END}{tail}")
         tree = top.out("write-tree", env=env)
 
@@ -431,9 +436,37 @@ def absolute_links(text, link_base):
     return re.sub(r"\]\((?!https?://|#)([^)]+)\)", lambda m: f"]({link_base}/{m.group(1)})", text)
 
 
+def fix_branch_link(manifest, f):
+    """Where a fix's code lives: its game branch, in the fork it changes if any."""
+    repo = manifest["repository"]
+    fork = manifest["forks"].get(f["component"])
+    where = f"[`{f['branch']}`]({repo}/tree/{f['branch']})"
+    if fork:
+        where = (f"[`{f['branch']}`]({fork}/tree/{f['branch']}) in {fork.split('github.com/')[-1]}, "
+                 f"used by the Proton branch {where}")
+    return where
+
+
+def render_in_progress(manifest, state, link_base):
+    """The fixes built in while they are still being worked on: they do not fix their game yet."""
+    fixes = [f for f in manifest["fixes"] if f["id"] in state["fixes"] and f.get("in_progress")]
+    out = []
+    for f in fixes:
+        links = []
+        if f.get("steam_appid"):
+            links.append(f"[Steam {f['steam_appid']}](https://store.steampowered.com/app/{f['steam_appid']}/)")
+        if f.get("valve_report"):
+            url = f["valve_report"]["url"]
+            label = re.sub(r"^https://github\.com/([^/]+/[^/]+)/(issues|pull)/(\d+).*", r"\1#\3", url)
+            links.append(f"Valve's report [{label}]({url})")
+        out.append(f"- **{f['game']}** ({', '.join(links)}): {f['progress']} "
+                   f"In `{f['component']}`: branch {fix_branch_link(manifest, f)}.")
+    return absolute_links("\n".join(out), link_base)
+
+
 def render_fixes(manifest, state, link_base, headings):
     """The table and per-game sections for README.md or the release notes."""
-    fixes = [f for f in manifest["fixes"] if f["id"] in state["fixes"]]
+    fixes = [f for f in manifest["fixes"] if f["id"] in state["fixes"] and not f.get("in_progress")]
     repo = manifest["repository"]
     if not fixes:
         return "No fixes yet."
@@ -457,12 +490,7 @@ def render_fixes(manifest, state, link_base, headings):
             out += [" · ".join(links), ""]
         out.append(f"- **Problem with Valve's Proton:** {f['problem']}")
         out.append(f"- **Cause:** {f['cause']}")
-        fork = manifest["forks"].get(f["component"])
-        where = f"[`{f['branch']}`]({repo}/tree/{f['branch']})"
-        if fork:
-            where = (f"[`{f['branch']}`]({fork}/tree/{f['branch']}) in {fork.split('github.com/')[-1]}, "
-                     f"used by the Proton branch {where}")
-        out.append(f"- **Fix:** {f['fix']} In `{f['component']}`: branch {where}.")
+        out.append(f"- **Fix:** {f['fix']} In `{f['component']}`: branch {fix_branch_link(manifest, f)}.")
         if f.get("valve_report"):
             url = f["valve_report"]["url"]
             label = re.sub(r"^https://github\.com/([^/]+/[^/]+)/(issues|pull)/(\d+).*", r"\1#\3", url)
@@ -497,8 +525,12 @@ def cmd_notes(args):
            f"> This is not a Valve release. Please report problems with this build at "
            f"{repo}/issues, not on Valve's issue tracker.",
            "", "## Fixed in this build", "",
-           render_fixes(manifest, state, link_base=f"{repo}/blob/{tag}", headings="###"),
-           "", "## Installation", "",
+           render_fixes(manifest, state, link_base=f"{repo}/blob/{tag}", headings="###")]
+    in_progress = render_in_progress(manifest, state, link_base=f"{repo}/blob/{tag}")
+    if in_progress:
+        out += ["", "## Work in progress", "",
+                "This build also carries work on these games. They do not work with it yet.", "", in_progress]
+    out += ["", "## Installation", "",
            f"1. Download `{tag}.tar.xz` and, to check it, `{tag}.sha512sum`:",
            "   ```bash", f"   sha512sum -c {tag}.sha512sum", "   ```",
            "2. Extract it into Steam's `compatibilitytools.d` folder:",
