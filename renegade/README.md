@@ -81,7 +81,8 @@ Adding a fix
    - `guide`: a setup guide in `renegade/games/`, for fixes that need more
      than choosing this Proton;
    - `problem`, `cause`, `fix`, `component`: what players see, why, and what
-     the fix changes;
+     the fix changes (`component` names the submodules changed, comma-separated,
+     such as `wine, dxvk`: each one in `forks` gets a link to its game branch);
    - `valve_report`: Valve's report for the game, if any (`url`, optional
      `note`);
    - `reason` (one line, for the table) and `why` (the full story: refused,
@@ -94,8 +95,8 @@ Adding a fix
    - `credit`: who made the fix, and whether an LLM helped;
    - `tested`: one entry per build it was tested in (`in`, `url`, `text`),
      newest first; `released_as`: earlier releases of the fix;
-   - `in_progress`: `true` while the work is built in but does not fix its game
-     yet. It is then left out of the list of fixed games and listed under
+   - `in_progress`: `true` while the work is built in but does not fully fix its
+     game yet. It is then left out of the list of fixed games and listed under
      "In progress (not fixed yet)" in the README and "Work in progress" in the
      release notes, with `progress` saying how far it has got. Remove both once
      the game works.
