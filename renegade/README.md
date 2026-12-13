@@ -87,6 +87,8 @@ Adding a fix
      `note`);
    - `reason` (one line, for the table) and `why` (the full story: refused,
      never answered, or not sent, with links);
+   - `video`: a video of the game running with the fix (`url`, and `label`,
+     the link's text);
    - `usage`: anything players must do besides choosing this Proton;
    - `other_games`: other games the fix probably helps too, and how to report
      them;
