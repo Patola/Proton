@@ -265,6 +265,10 @@
       "game": "I'm Surrounded by Classical Beauties!",
       "kind": "Steam game, flatscreen and VR",
       "steam_appid": 2765200,
+      "video": {
+        "url": "https://youtu.be/U_SYRBGyX94",
+        "label": "video: played in VR through WiVRn"
+      },
       "problem": "Crashes at startup, in flatscreen and VR mode alike: a Unity crash report flashes and the game quits.",
       "cause": "Its video plugin, AVPro Video, plays the game's encrypted HLS videos through Windows' WinRT `MediaPlayer` and `AdaptiveMediaSource`, with the game supplying the keys at runtime. Wine's `MediaPlayer` is a stub and `AdaptiveMediaSource` does not exist, so AVPro crashes on its first call.",
       "fix": "Wine gets the WinRT playback classes AVPro uses: `MediaPlayer` with its playback session and frame server, `MediaPlaybackItem`, `MediaSource`, and an HLS `AdaptiveMediaSource` that asks the game for each resource, as Windows does. The renditions are decrypted (CENC `cbcs`), merged into one fragmented MP4 stream and played with Media Foundation's media engine, which copies the frames into the game's textures; the media engine also learns to restart a video that has ended when it is played again, as Windows does. DXVK gets `CreateDirect3D11SurfaceFromDXGISurface`, which AVPro uses to hand over those textures.",
@@ -315,6 +319,11 @@
       },
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
+        {
+          "in": "proton-renegade-11.0-20261211",
+          "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261211",
+          "text": "VR through WiVRn 26.11 on the Steam Frame (SteamOS ARM64 beta 0.5.11), Mesa 26.3.1: works, as [this video](https://youtu.be/U_SYRBGyX94) shows. Tested by Patola on 2026-12-13."
+        },
         {
           "in": "proton-renegade-11.0-20261210 plus this work (test build)",
           "text": "VR: shows in the headset with correct 3D, plays smoothly with the audio in sync; choices with the controllers; chapter select and the plot map load videos at once. Steam Frame through SteamVR 2.19.7; the Meta Quest 3 was not tested. Playing a chapter's last video again after it ended, fixed after the first VR test, was checked with a test program, not in the game. Tested by Patola on 2026-12-12."
