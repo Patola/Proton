@@ -489,6 +489,8 @@ def render_fixes(manifest, state, link_base, headings):
             links.append(f"[the mod]({f['mod_url']})")
         if f.get("guide"):
             links.append(f"**[setup guide]({f['guide']})**")
+        if f.get("video"):
+            links.append(f"[{f['video']['label']}]({f['video']['url']})")
         if links:
             out += [" · ".join(links), ""]
         out.append(f"- **Problem with Valve's Proton:** {f['problem']}")
