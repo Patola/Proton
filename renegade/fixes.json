@@ -335,6 +335,45 @@
       ],
       "released_as": [],
       "other_games": "The game plays its videos with AVPro Video's WinRT backend: encrypted HLS videos, with keys the game supplies at runtime, through Windows' `MediaPlayer` and `AdaptiveMediaSource`. Other interactive live-action (FMV) games that play their videos the same way will probably work with this build too, or need only small changes. Suggestions and reports for such games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with the game's name and, if you can, a log from the launch options `PROTON_LOG=1 %command%`."
+    },
+    {
+      "id": "5089",
+      "game": "5089: The Action RPG",
+      "kind": "Steam game, VR",
+      "steam_appid": 414510,
+      "problem": "Flatscreen works, but VR doesn't. The game stops at startup with a shader compile error (`PostShadowFilter.frag`: \"#extension directive is not allowed in the middle of a shader\"). With that worked around, the headset shows only a corner of each eye, and the rest is black: a thin band at the top at the usual render resolution.",
+      "cause": "Two separate problems. The game's VR library (Phr00t's JMonkeyVR, on jMonkeyEngine) builds its shadow shader so that an `#extension` line lands after code; Mesa refuses that unless its `allow_glsl_extension_directive_midshader` option is on. And jMonkeyEngine leaves OpenGL's scissor test on, at the size of the last view it drew (the desktop window), while SteamVR's Linux client copies an OpenGL eye picture with `glBlitFramebuffer`, which the scissor test clips, and never turns it off. So only a window-sized corner of each eye reached the headset.",
+      "fix": "Proton's vrclient turns the scissor test off while it hands an OpenGL eye picture to the VR runtime, and back on afterwards. This is a general change for every OpenGL game that uses OpenVR, not a special case for this game. Proton also turns Mesa's `allow_glsl_extension_directive_midshader` on for this game, and for 4089: Ghost Within (see below).",
+      "component": "vrclient, proton",
+      "reason": "No report at Valve",
+      "why": "Nobody had reported it on Valve's tracker as of 2026-12-18. The fix was written with Claude, so it was not sent to Valve: Valve's LLM policy rules out LLM-written contributions to Proton.",
+      "branch": "phr00t-5089-vr",
+      "commits": {
+        "proton": [
+          {
+            "commit": "439de4a36db5081271b60a39c8ed7d59d600dc67",
+            "repo": "https://github.com/Patola/Proton"
+          },
+          {
+            "commit": "2c7daaaab78b308cf001c48eabcfe523ea188d83",
+            "repo": "https://github.com/Patola/Proton"
+          }
+        ]
+      },
+      "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261211 plus this fix (test build)",
+          "text": "Meta Quest 3 through WiVRn 26.11 (xrizer 0.6): the game runs in VR, but the Quest controllers did nothing in it; the keyboard works. Regression checks with the same build on the Steam Frame through SteamVR: Quake VR (OpenGL) and Scanner Sombre (Direct3D 11) play as before. Tested by Patola on 2026-12-18."
+        },
+        {
+          "in": "proton-renegade-11.0-20261211 plus this fix (test build)",
+          "text": "Steam Frame through SteamVR: no launch options needed; the whole picture in both eyes at full resolution (6072x3036), and the game plays. Tested by Patola on 2026-12-18."
+        }
+      ],
+      "released_as": [],
+      "usage": "No launch options are needed: start the game's VR entry. In Effects Config, leave SSAO/Toon mode off: with it on, some objects are shaded differently in each eye; that is the game's own effect, not Proton's. Under WiVRn with xrizer, the VR controllers may do nothing or very little, as in some other OpenVR games (Seeking Dawn, for one); that is a known xrizer issue this build doesn't fix. The keyboard works.",
+      "other_games": "4089: Ghost Within ([Steam 329770](https://store.steampowered.com/app/329770/)), from the same developer and on the same engine, gets the same Mesa setting, untested. The OpenGL picture fix applies to any OpenGL game that uses OpenVR. Reports for these games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with a log from the launch options `PROTON_LOG=1 %command%`."
     }
   ]
 }
