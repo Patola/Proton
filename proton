@@ -1813,6 +1813,14 @@ class Session:
         else:
             self.env["WINEFSYNC"] = "1"
 
+        #Phr00t's jMonkeyEngine VR games: their VR shaders put an #extension directive after code,
+        #which Mesa refuses unless this option is on, so the game stops with a shader compile error in VR.
+        if os.environ.get("SteamGameId", 0) in [
+                "414510", #5089: The Action RPG
+                "329770", #4089: Ghost Within (untested, same developer and engine)
+                ] and "allow_glsl_extension_directive_midshader" not in self.env:
+            self.env["allow_glsl_extension_directive_midshader"] = "true"
+
         if "oldglstr" in self.compat_config:
             #mesa override
             self.env["MESA_EXTENSION_MAX_YEAR"] = "2003"
