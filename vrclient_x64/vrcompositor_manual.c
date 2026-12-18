@@ -30,6 +30,7 @@ struct submit_state
     ID3D12DXVKInteropDevice *d3d12_device;
     ID3D12DXVKInteropDevice2 *d3d12_device2;
     ID3D12CommandQueue *d3d12_queue;
+    void (WINAPI *gl_enable)( unsigned int cap ); /* set when the scissor test must be turned back on */
 };
 
 static void dxvk_transition_image_layout( IDXGIVkInteropDevice *dxvk_device, IDXGIVkInteropSurface *dxvk_surface,
@@ -436,6 +437,31 @@ static void free_compositor_texture_d3d12( struct submit_state *state )
     state->d3d12_device->lpVtbl->UnlockCommandQueue( state->d3d12_device, state->d3d12_queue );
 }
 
+#define GL_SCISSOR_TEST 0x0c11
+
+/* SteamVR's Linux client copies an OpenGL eye texture with glBlitFramebuffer, which the scissor
+ * test clips, and it never turns the test off. A game that leaves the test on (jMonkeyEngine does,
+ * at the size of the last viewport it drew) then shows only that corner of each eye in the
+ * headset. Turn the test off for the submit; free_compositor_texture() turns it back on. */
+static void load_compositor_texture_opengl( struct submit_state *state )
+{
+    unsigned char (WINAPI *p_glIsEnabled)( unsigned int cap );
+    void (WINAPI *p_glDisable)( unsigned int cap );
+    void (WINAPI *p_glEnable)( unsigned int cap );
+    HMODULE opengl32;
+
+    if (!(opengl32 = GetModuleHandleW( L"opengl32.dll" ))) return;
+    p_glIsEnabled = (void *)GetProcAddress( opengl32, "glIsEnabled" );
+    p_glDisable = (void *)GetProcAddress( opengl32, "glDisable" );
+    p_glEnable = (void *)GetProcAddress( opengl32, "glEnable" );
+    if (!p_glIsEnabled || !p_glDisable || !p_glEnable) return;
+
+    if (!p_glIsEnabled( GL_SCISSOR_TEST )) return;
+    TRACE( "Turning the scissor test off for the submit.\n" );
+    p_glDisable( GL_SCISSOR_TEST );
+    state->gl_enable = p_glEnable;
+}
+
 static const w_Texture_t *load_compositor_texture( uint32_t eye, const w_Texture_t *texture, uint32_t *flags,
                                                    struct submit_state *state, uint32_t array_index )
 {
@@ -445,12 +471,16 @@ static const w_Texture_t *load_compositor_texture( uint32_t eye, const w_Texture
         return load_compositor_texture_dxvk( eye, texture, flags, state, array_index );
     case TextureType_DirectX12:
         return load_compositor_texture_d3d12( eye, texture, flags, state, array_index );
+    case TextureType_OpenGL:
+        load_compositor_texture_opengl( state );
+        return texture;
     default: return texture;
     }
 }
 
 static void free_compositor_texture( uint32_t type, struct submit_state *state )
 {
+    if (state->gl_enable) state->gl_enable( GL_SCISSOR_TEST );
     if (type == TextureType_DirectX) free_compositor_texture_dxvk( state );
     else if (type == TextureType_DirectX12) free_compositor_texture_d3d12( state );
 }
