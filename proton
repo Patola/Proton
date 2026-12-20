@@ -1817,7 +1817,7 @@ class Session:
         #which Mesa refuses unless this option is on, so the game stops with a shader compile error in VR.
         if os.environ.get("SteamGameId", 0) in [
                 "414510", #5089: The Action RPG
-                "329770", #4089: Ghost Within (untested, same developer and engine)
+                "329770", #4089: Ghost Within (same developer and engine)
                 ] and "allow_glsl_extension_directive_midshader" not in self.env:
             self.env["allow_glsl_extension_directive_midshader"] = "true"
 
