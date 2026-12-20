@@ -1,0 +1,38 @@
+{
+  "base": {
+    "url": "https://github.com/ValveSoftware/Proton",
+    "branch": "bleeding-edge",
+    "commit": "a96abc392d4fe0483c148c6efd21cb8e301cebed",
+    "subject": "experimental-bleeding-edge-11.0-497677-20261218-pf461d7-w7f4bef-d882df4-vf5210c"
+  },
+  "fixes": [
+    "lnvr",
+    "dsvr",
+    "aot",
+    "doomvfr",
+    "sombre",
+    "beauties",
+    "farcryvr",
+    "5089"
+  ],
+  "submodules": {
+    "wine": {
+      "fork": "https://github.com/Patola/wine",
+      "upstream": "7f4bef7b63fc6a518e2e332a947e3eabf86a7441",
+      "renegade": "4773038173c3a72ca86aee1ed5148e410e6690fd",
+      "commits": 10
+    },
+    "vkd3d-proton": {
+      "fork": "https://github.com/Patola/vkd3d-proton",
+      "upstream": "f5210c14b390d2d8000f5d234a3e4d97b3e6d415",
+      "renegade": "430bd7b05924a1939db465f94d5836a3b6c0c1f9",
+      "commits": 1
+    },
+    "dxvk": {
+      "fork": "https://github.com/Patola/dxvk",
+      "upstream": "882df4655e72c71a1a3da22405c86104b0357878",
+      "renegade": "624662d9cbe7053466dec08d2782a32938955247",
+      "commits": 1
+    }
+  }
+}
