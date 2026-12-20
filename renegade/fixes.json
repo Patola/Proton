@@ -39,6 +39,10 @@
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
         {
+          "in": "proton-renegade-11.0-20261218 (test build)",
+          "text": "Regression test: starts and plays. Steam Frame through SteamVR; tested by Patola on 2026-12-20."
+        },
+        {
           "in": "proton-renegade-11.0-20261210",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
           "text": "Starts and plays. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
@@ -104,6 +108,10 @@
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic). The DSVR mod itself is from [talemann-vr.com](https://talemann-vr.com/DeadSpace/instructions.html).",
       "tested": [
         {
+          "in": "proton-renegade-11.0-20261218 (test build)",
+          "text": "Regression test: the game shows in the headset. Steam Frame through SteamVR; tested by Patola on 2026-12-20."
+        },
+        {
           "in": "proton-renegade-11.0-20261210",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
           "text": "The game shows in the headset. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
@@ -151,6 +159,10 @@
       },
       "credit": "[DawsSangio](https://github.com/DawsSangio) found the cause and wrote the workaround, with Claude (Anthropic). The commit is carried here with DawsSangio as its author.",
       "tested": [
+        {
+          "in": "proton-renegade-11.0-20261218 (test build)",
+          "text": "Regression test: the VR world is drawn correctly. Steam Frame through SteamVR; tested by Patola on 2026-12-20."
+        },
         {
           "in": "proton-renegade-11.0-20261210",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
@@ -201,6 +213,10 @@
       "credit": "Cause found by [MaxandreOgeret](https://github.com/MaxandreOgeret) in Valve's report. Fix by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
         {
+          "in": "proton-renegade-11.0-20261218 (test build)",
+          "text": "Regression test: New Game loads the first level and plays after the game's OpenVR restart, no crash. Steam Frame through SteamVR; tested by Patola on 2026-12-20."
+        },
+        {
           "in": "proton-renegade-11.0-20261210",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
           "text": "New Game loads the first level and plays after the game's OpenVR restart, no crash. Not yet tested on WiVRn. Steam Frame through SteamVR; tested by Patola on 2026-12-11."
@@ -247,6 +263,10 @@
       },
       "credit": "[ploki](https://github.com/ploki) found both causes in Valve's report; [jonah-andermin](https://github.com/jonah-andermin) traced the swapchain extension bug in Dark Souls: Remastered's report. Fixes by Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
+        {
+          "in": "proton-renegade-11.0-20261218 (test build)",
+          "text": "Regression test: starts with no launch options, and both eyes render. Steam Frame through SteamVR; tested by Patola on 2026-12-20."
+        },
         {
           "in": "proton-renegade-11.0-20261210",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261210",
@@ -320,6 +340,10 @@
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
         {
+          "in": "proton-renegade-11.0-20261218 (test build)",
+          "text": "Regression test: starts and runs in VR. Steam Frame through SteamVR; tested by Patola on 2026-12-20."
+        },
+        {
           "in": "proton-renegade-11.0-20261211",
           "url": "https://github.com/Patola/Proton/releases/tag/proton-renegade-11.0-20261211",
           "text": "VR through WiVRn 26.11 on the Steam Frame (SteamOS ARM64 beta 0.5.11), Mesa 26.3.1: works, as [this video](https://youtu.be/U_SYRBGyX94) shows. Tested by Patola on 2026-12-13."
@@ -370,6 +394,10 @@
       "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic).",
       "tested": [
         {
+          "in": "proton-renegade-11.0-20261218 (test build)",
+          "text": "Regression test: the whole picture in both eyes, and the game plays. Steam Frame through SteamVR; tested by Patola on 2026-12-20."
+        },
+        {
           "in": "proton-renegade-11.0-20261211 plus this fix (test build)",
           "text": "Meta Quest 3 through WiVRn 26.11 (xrizer 0.6): the game runs in VR, but the Quest controllers did nothing in it; the keyboard works. Regression checks with the same build on the Steam Frame through SteamVR: Quake VR (OpenGL) and Scanner Sombre (Direct3D 11) play as before. Tested by Patola on 2026-12-18."
         },
@@ -380,7 +408,7 @@
       ],
       "released_as": [],
       "usage": "No launch options are needed: start the game's VR entry. In Effects Config, leave SSAO/Toon mode off: with it on, some objects are shaded differently in each eye; that is the game's own effect, not Proton's. Under WiVRn with xrizer, the VR controllers may do nothing or very little, as in some other OpenVR games (Seeking Dawn, for one); that is a known xrizer issue this build doesn't fix. The keyboard works.",
-      "other_games": "4089: Ghost Within ([Steam 329770](https://store.steampowered.com/app/329770/)), from the same developer and on the same engine, gets the same Mesa setting, untested. The OpenGL picture fix applies to any OpenGL game that uses OpenVR. Reports for these games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with a log from the launch options `PROTON_LOG=1 %command%`."
+      "other_games": "4089: Ghost Within ([Steam 329770](https://store.steampowered.com/app/329770/)), from the same developer and on the same engine, gets the same Mesa setting. Tested by Patola on 2026-12-20 on the Steam Frame through SteamVR: with Valve's Proton 11.0-3 it fails just as 5089 does, and with `proton-renegade-11.0-20261218 (test build)` it works. The VR controllers don't work in 4089: unlike 5089's, its Steam page doesn't list tracked-controller support. The OpenGL picture fix applies to any OpenGL game that uses OpenVR. Reports for these games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with a log from the launch options `PROTON_LOG=1 %command%`."
     },
     {
       "id": "farcryvr",
