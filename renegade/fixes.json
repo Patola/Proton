@@ -381,6 +381,46 @@
       "released_as": [],
       "usage": "No launch options are needed: start the game's VR entry. In Effects Config, leave SSAO/Toon mode off: with it on, some objects are shaded differently in each eye; that is the game's own effect, not Proton's. Under WiVRn with xrizer, the VR controllers may do nothing or very little, as in some other OpenVR games (Seeking Dawn, for one); that is a known xrizer issue this build doesn't fix. The keyboard works.",
       "other_games": "4089: Ghost Within ([Steam 329770](https://store.steampowered.com/app/329770/)), from the same developer and on the same engine, gets the same Mesa setting, untested. The OpenGL picture fix applies to any OpenGL game that uses OpenVR. Reports for these games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with a log from the launch options `PROTON_LOG=1 %command%`."
+    },
+    {
+      "id": "farcryvr",
+      "game": "Far Cry with the Far Cry VR mod",
+      "kind": "VR mod, Steam game",
+      "steam_appid": 13520,
+      "mod_url": "https://farcryvr.de/",
+      "problem": "With the Far Cry VR mod, the game crashes as it starts in VR: its splash screen shows briefly, then it closes. With `PROTON_LOG=1` in the launch options it crashes even earlier, with a \"Critical Exception\" window (an access violation in the mod's `d3d9.dll`).",
+      "cause": "Every frame, the mod hands OpenVR two overlay textures: its HUD, and a 3D view that stays hidden in menus. It creates the 3D texture only the first time it captures a 3D view, so until then it hands over texture data it never filled in, left over on its stack. Proton's vrclient reads the Vulkan handles in that data to translate them for Linux, faults, and its assertion aborts the game. The earlier crash with `PROTON_LOG=1` is a separate bug in the mod's own DXVK 2.2: it calls Wine's `__wine_dbg_output` with the wrong calling convention, which leaves 32-bit code's stack 4 bytes off after every DXVK log line. Proton turns DXVK's logging on only with `PROTON_LOG=1`. Upstream DXVK fixed this in 2.4.1; the mod's DXVK is older.",
+      "fix": "Before translating a Vulkan overlay texture, Proton's vrclient checks that its four Vulkan handles are real: not null, readable, and starting with the Vulkan loader's magic value. Otherwise it refuses the texture with `VROverlayError_InvalidTexture`, as a VR runtime refuses an invalid texture, and logs it once. The hidden 3D overlay then simply gets no picture until the mod creates its texture. This is a general check for every game's overlay textures, not a special case for this mod.",
+      "component": "vrclient",
+      "valve_report": {
+        "url": "https://github.com/ValveSoftware/Proton/issues/715",
+        "note": "Valve's report for the game itself, from 2018. The VR mod's problems are not reported there."
+      },
+      "reason": "Not sent upstream (LLM policy)",
+      "why": "The fix was written with Claude, so it was not sent to Valve: Valve's LLM policy rules out LLM-written contributions to Proton. The mod's own repository is archived, so its bugs will not be fixed there either.",
+      "usage": "Install the mod by running its installer inside the game's Proton prefix. Steam starts the game's `Bin32/FarCry.exe`; to start the mod's `FarCryVR.exe` instead, use these launch options: `cmd=(%command%); cmd[-1]=\"${cmd[-1]%/*}/../FarCryVR.exe\"; \"${cmd[@]}\"`. If you also want a Proton log, add `PROTON_LOG=1 DXVK_LOG_LEVEL=none` before `\"${cmd[@]}\"`: without `DXVK_LOG_LEVEL=none`, the mod's DXVK crashes at startup (see Cause). Use SteamVR: under WiVRn with xrizer the game runs, but the menu's laser pointer does nothing, so you can't start a game. The mod's menu relies on SteamVR's laser for 2D panels, which xrizer doesn't support yet.",
+      "other_games": "The check covers every game that hands OpenVR Vulkan overlay textures. Reports for other games are welcome: please [open an issue](https://github.com/Patola/Proton/issues) with a log from the launch options `PROTON_LOG=1 %command%`.",
+      "branch": "farcry-vr",
+      "commits": {
+        "proton": [
+          {
+            "commit": "838f582b583664ed9f5a8cde90ac7b0c43e76caa",
+            "repo": "https://github.com/Patola/Proton"
+          }
+        ]
+      },
+      "credit": "Cláudio 'Patola' Sampaio, with Claude (Anthropic). The Far Cry VR mod is by Holger Frydrych: [farcryvr.de](https://farcryvr.de/).",
+      "tested": [
+        {
+          "in": "proton-renegade-11.0-20261218 plus this fix (test build)",
+          "text": "Steam Frame through SteamVR: no crash; started a new game and played for 20 minutes with no problems. Tested by Patola on 2026-12-20."
+        },
+        {
+          "in": "proton-renegade-11.0-20261218 plus this fix (test build)",
+          "text": "Steam Frame through WiVRn (xrizer 0.6): no crash, the game reaches its menu in VR, but the menu's laser pointer does nothing, so no game could be started. Tested by Patola on 2026-12-20."
+        }
+      ],
+      "released_as": []
     }
   ]
 }
