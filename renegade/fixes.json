@@ -341,6 +341,10 @@
       "game": "5089: The Action RPG",
       "kind": "Steam game, VR",
       "steam_appid": 414510,
+      "video": {
+        "url": "https://youtu.be/6L9pf6EwUOg",
+        "label": "video: played in VR on the Steam Frame through SteamVR"
+      },
       "problem": "Flatscreen works, but VR doesn't. The game stops at startup with a shader compile error (`PostShadowFilter.frag`: \"#extension directive is not allowed in the middle of a shader\"). With that worked around, the headset shows only a corner of each eye, and the rest is black: a thin band at the top at the usual render resolution.",
       "cause": "Two separate problems. The game's VR library (Phr00t's JMonkeyVR, on jMonkeyEngine) builds its shadow shader so that an `#extension` line lands after code; Mesa refuses that unless its `allow_glsl_extension_directive_midshader` option is on. And jMonkeyEngine leaves OpenGL's scissor test on, at the size of the last view it drew (the desktop window), while SteamVR's Linux client copies an OpenGL eye picture with `glBlitFramebuffer`, which the scissor test clips, and never turns it off. So only a window-sized corner of each eye reached the headset.",
       "fix": "Proton's vrclient turns the scissor test off while it hands an OpenGL eye picture to the VR runtime, and back on afterwards. This is a general change for every OpenGL game that uses OpenVR, not a special case for this game. Proton also turns Mesa's `allow_glsl_extension_directive_midshader` on for this game, and for 4089: Ghost Within (see below).",
