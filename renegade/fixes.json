@@ -388,6 +388,10 @@
           {
             "commit": "2c7daaaab78b308cf001c48eabcfe523ea188d83",
             "repo": "https://github.com/Patola/Proton"
+          },
+          {
+            "commit": "3647076bf42ece0073fc5fd3a9ec54efccfb042a",
+            "repo": "https://github.com/Patola/Proton"
           }
         ]
       },
@@ -416,6 +420,10 @@
       "kind": "VR mod, Steam game",
       "steam_appid": 13520,
       "mod_url": "https://farcryvr.de/",
+      "video": {
+        "url": "https://youtu.be/5X1u0CssaOY",
+        "label": "video: played in VR on the Steam Frame through SteamVR"
+      },
       "problem": "With the Far Cry VR mod, the game crashes as it starts in VR: its splash screen shows briefly, then it closes. With `PROTON_LOG=1` in the launch options it crashes even earlier, with a \"Critical Exception\" window (an access violation in the mod's `d3d9.dll`).",
       "cause": "Every frame, the mod hands OpenVR two overlay textures: its HUD, and a 3D view that stays hidden in menus. It creates the 3D texture only the first time it captures a 3D view, so until then it hands over texture data it never filled in, left over on its stack. Proton's vrclient reads the Vulkan handles in that data to translate them for Linux, faults, and its assertion aborts the game. The earlier crash with `PROTON_LOG=1` is a separate bug in the mod's own DXVK 2.2: it calls Wine's `__wine_dbg_output` with the wrong calling convention, which leaves 32-bit code's stack 4 bytes off after every DXVK log line. Proton turns DXVK's logging on only with `PROTON_LOG=1`. Upstream DXVK fixed this in 2.4.1; the mod's DXVK is older.",
       "fix": "Before translating a Vulkan overlay texture, Proton's vrclient checks that its four Vulkan handles are real: not null, readable, and starting with the Vulkan loader's magic value. Otherwise it refuses the texture with `VROverlayError_InvalidTexture`, as a VR runtime refuses an invalid texture, and logs it once. The hidden 3D overlay then simply gets no picture until the mod creates its texture. This is a general check for every game's overlay textures, not a special case for this mod.",
