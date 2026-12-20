@@ -156,6 +156,33 @@ static void free_unix_overlay_texture( uint32_t type, struct set_overlay_texture
     else if (type == TextureType_DirectX12) free_unix_overlay_texture_d3d12( state );
 }
 
+/* A winevulkan dispatchable handle points to an object that starts with the ICD loader's magic value. */
+static BOOL vulkan_handle_valid( const void *handle )
+{
+    const UINT64 *magic = handle;
+    return magic && !IsBadReadPtr( magic, sizeof(*magic) ) && *magic == 0x01cdc0de;
+}
+
+/* The Unix side reads through each Vulkan handle of a Vulkan overlay texture to find the host's.
+ * Texture data the game never filled in makes that read fault, and VRCLIENT_CALL then aborts the
+ * game: Far Cry VR sends its 3D overlay a texture before it has created it. Refuse such a texture,
+ * as the runtime refuses an invalid one, instead of passing it on. */
+static BOOL overlay_texture_valid( uint64_t overlay, const w_Texture_t *texture )
+{
+    const w_VRVulkanTextureData_t *vkdata = texture->handle;
+    static int once;
+
+    if (texture->eType != TextureType_Vulkan) return TRUE;
+    if (vkdata && !IsBadReadPtr( vkdata, sizeof(*vkdata) ) && vulkan_handle_valid( vkdata->m_pDevice )
+        && vulkan_handle_valid( vkdata->m_pPhysicalDevice ) && vulkan_handle_valid( vkdata->m_pInstance )
+        && vulkan_handle_valid( vkdata->m_pQueue ))
+        return TRUE;
+
+    if (!once++) ERR( "Overlay %#I64x: refusing a Vulkan texture without valid Vulkan handles (%p).\n", overlay, vkdata );
+    else WARN( "Overlay %#I64x: refusing a Vulkan texture without valid Vulkan handles (%p).\n", overlay, vkdata );
+    return FALSE;
+}
+
 uint32_t __thiscall winIVROverlay_IVROverlay_001_SetOverlayTexture( struct w_iface *_this,
                                                                     uint64_t ulOverlayHandle, void *pTexture )
 {
@@ -208,6 +235,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_006_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p %#I64x %d %p.\n", _this, ulOverlayHandle, eTextureType, pTexture );
 
+    if (!overlay_texture_valid( ulOverlayHandle, &texture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( &texture, &state );
     params.eTextureType = state.texture.eType;
     params.pTexture = state.texture.handle;
@@ -230,6 +258,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_007_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_007_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -250,6 +279,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_008_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_008_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -270,6 +300,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_010_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_010_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -290,6 +321,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_011_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_011_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -310,6 +342,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_012_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_012_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -330,6 +363,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_013_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_013_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -350,6 +384,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_014_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_014_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -370,6 +405,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_016_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_016_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -390,6 +426,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_017_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_017_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -410,6 +447,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_018_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_018_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -430,6 +468,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_019_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_019_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -450,6 +489,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_020_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_020_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -470,6 +510,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_021_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_021_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -490,6 +531,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_022_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_022_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -510,6 +552,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_024_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_024_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -530,6 +573,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_025_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_025_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -550,6 +594,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_026_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_026_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -570,6 +615,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_027_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_027_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -590,6 +636,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_028_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_028_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
@@ -610,6 +657,7 @@ uint32_t __thiscall winIVROverlay_IVROverlay_029_SetOverlayTexture( struct w_ifa
 
     TRACE( "%p\n", _this );
 
+    if (!overlay_texture_valid( ulOverlayHandle, pTexture )) return VROverlayError_InvalidTexture;
     load_overlay_texture( pTexture, &state );
     VRCLIENT_CALL( IVROverlay_IVROverlay_029_SetOverlayTexture, &params );
     free_unix_overlay_texture( pTexture->eType, &state );
